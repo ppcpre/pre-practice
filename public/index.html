@@ -103,6 +103,15 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outlin
 .why{font-size:15px;line-height:1.5;padding:12px 14px;border-radius:12px;background:var(--paper)}
 .why b{display:block;font-size:16px;margin-bottom:2px}
 .listen{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 12px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--ink);font-size:14px;font-weight:500;min-height:36px}
+.aud{display:flex;align-items:center;gap:12px;min-height:76px}
+.play{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);border-radius:999px;padding:12px 22px;font-size:18px;font-weight:700}
+.play svg{width:24px;height:24px}
+.mic{display:flex;flex-direction:column;align-items:center;gap:6px;align-self:center;background:var(--or);color:#1C2541;border-radius:999px;padding:18px 34px;font-weight:700;font-size:16px}
+.mic.on{background:var(--red);color:#fff}
+@media (prefers-reduced-motion:no-preference){.mic.on{animation:pulse 1.2s ease-in-out infinite}}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.w-ok{color:var(--ink)}.w-miss{color:var(--red);text-decoration:underline wavy;text-underline-offset:4px}
+.why .muted{display:block;font-size:14px;margin-top:4px}
 .err{color:var(--red);font-size:14px;min-height:18px}
 
 .slots{display:flex;flex-wrap:wrap;gap:6px;min-height:46px;align-content:flex-start;font-family:'Courier Prime',monospace;font-size:18px}
@@ -334,7 +343,10 @@ const REF=[
 ];
 const MODES=[
 {id:'quick',t:'Quick quiz',s:'Fill the blank with the right verb',tab:'Warm up',lv:1,n:10,f:'f1',x:22},
+{id:'smart',t:'Smart practice',s:'More questions on the tenses you miss most',tab:'Coach',lv:2,n:10,f:'f3',x:46},
 {id:'detective',t:'Tense detective',s:'Name the tense in a sentence',tab:'Read',lv:1,n:10,f:'f2',x:30},
+{id:'listen',t:'Listen and choose',s:'Hear a sentence, pick the verb you heard',tab:'Listen',lv:2,n:10,f:'f1',x:12},
+{id:'speak',t:'Say it',s:'Read a sentence aloud and check your speaking',tab:'Speak',lv:2,n:8,f:'f2',x:62},
 {id:'match',t:'Signal match',s:'Pair signal words with their tense',tab:'Memory',lv:2,n:6,f:'f1',x:58},
 {id:'fix',t:'Fix it',s:"Correct a colleague's sentence",tab:'Edit',lv:2,n:10,f:'f2',x:8},
 {id:'builder',t:'Sentence builder',s:'Put the words in order',tab:'Write',lv:3,n:8,f:'f3',x:40},
@@ -396,7 +408,8 @@ function mark(q,ok){ST.mistakes=ST.mistakes||{};const k=qkey(q);if(!ok)ST.mistak
 const mcount=()=>Object.keys(ST.mistakes||{}).length;
 const fullText=q=>q.type==='build'?q.answer.join(' ')+q.punct:q.src[0].replace('___',q.src[1]);
 const canSpeak=(()=>{try{return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance==='function'}catch(e){return false}})();
-function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\b[AB]: /g,''));u.lang='en-US';u.rate=.92;const v=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function speakSlow(t){speak(t,.7)}
+function speak(t,rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\b[AB]: /g,''));u.lang='en-US';u.rate=rate||.92;const v=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 const SPK='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const listen=t=>canSpeak?'<button class="listen" data-act="say" data-t="'+esc(t)+'">'+SPK+'<span>Listen</span></button>':'';
 
@@ -428,7 +441,7 @@ const GICON='<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">
 /* ---------- state ---------- */
 let G=null,timer=null,lastStamp=null;
 const app=$('#app');
-function view(h,keep){clearInterval(timer);timer=null;app.innerHTML=h;if(!keep)window.scrollTo(0,0)}
+function view(h,keep){clearInterval(timer);timer=null;if(typeof REC!=='undefined'&&REC&&!(G&&G.mode==='speak')){try{REC.abort()}catch(e){}REC=null}app.innerHTML=h;if(!keep)window.scrollTo(0,0)}
 
 /* ---------- home ---------- */
 function greet(){const h=new Date().getHours();return h<12?'Morning':h<18?'Afternoon':'Evening'}
@@ -464,16 +477,25 @@ if(mode==='detective')qs=pick(BK,10).map(b=>qDetective(b,R));
 if(mode==='fix')qs=pick(BK,10).map(b=>qFix(b,R));
 if(mode==='builder')qs=pick(BD,8).map(b=>qBuild(b,R));
 if(mode==='daily'){const r=rng(hash(dkey(new Date())));const b=pick(BANK,4,r);qs=[qQuick(b[0],r),qQuick(b[1],r),qDetective(b[2],r),qFix(b[3],r),qBuild(pick(BUILD,1,r)[0],r)];R=Math.random}
+if(mode==='smart'){const T=ST.tense||{};const w={};let seen=0;TK.forEach(k=>{const t=T[k]||{c:0,n:0};seen+=t.n;const acc=(t.c+1)/(t.n+2);w[k]=1+(1-acc)*4});
+const pool=BK.map(b=>({b,w:w[b[3]]}));const chosen=[];while(chosen.length<10&&pool.length){let tot=pool.reduce((a,x)=>a+x.w,0),r=R()*tot,i=0;for(;i<pool.length-1;i++){r-=pool[i].w;if(r<=0)break}chosen.push(pool.splice(i,1)[0].b)}
+qs=chosen.map(b=>{const r=R();return r<.5?qQuick(b,R):r<.75?qDetective(b,R):qFix(b,R)});
+const weak=TK.filter(k=>T[k]&&T[k].n>=3&&(T[k].c+1)/(T[k].n+2)<.8).sort((a,b)=>(T[a].c+1)/(T[a].n+2)-(T[b].c+1)/(T[b].n+2)).slice(0,2);
+if(qs[0])qs[0].hint=seen<10?'I need a few more answers to spot your weak tenses. Mixing everything for now.':!weak.length?'No weak spots right now. Here\'s a balanced mix.':'Focus today: '+weak.map(k=>TN[k].toLowerCase()).join(' and ')+'.'}
+if(mode==='listen'){if(!canSpeak)return unsupported('listen');qs=pick(BK,10).map(b=>{const q=qQuick(b,R,false);q.audio=true;q.prompt='Which verb did you hear?';q.hint='Listen. Replay as often as you like.';return q})}
+if(mode==='speak'){if(!SRC)return unsupported('speak');qs=pick(BK.filter(b=>!/[0-9]|a\.m\.|p\.m\./.test(b[0])),8).map(b=>({type:'say',src:b,tense:b[3],text:b[0].replace('___',b[1]).replace(/^[AB]: /,'')}))}
 if(mode==='review'){const M=ST.mistakes||{};const out=[];for(const k of shuf(Object.keys(M))){const id=k.slice(2);if(k[0]==='b'){const b=BANK.find(x=>x[0]===id);if(b)out.push(Math.random()<.5?qQuick(b,R):qFix(b,R));else delete M[k]}else{const b=BUILD.find(x=>x[0]===id);if(b)out.push(qBuild(b,R));else delete M[k]}if(out.length>=10)break}save();if(!out.length)return emptyReview();qs=out}
 if(mode==='attack'){qs=[];G={mode,qs,pool:BK,i:0,score:0,run:0,bestRun:0,lives:3,end:Date.now()+60000,missed:[]};return nextAttack()}
 G={mode,qs,i:0,score:0,run:0,bestRun:0,missed:[]};ask()}
 function topbar(){const n=G.qs.length;return '<div class="bar"><button class="x" data-act="home" aria-label="Quit to home">×</button><div class="prog"><div style="width:'+Math.round(G.i/n*100)+'%"></div></div></div><div class="meta"><span>'+esc(MNAME[G.mode])+' · '+(G.i+1)+' of '+n+(G.mode!=='daily'&&ST.topic&&ST.topic!=='all'?' · '+esc(Object.fromEntries(TOPICS)[ST.topic]):'')+'</span><span>'+(G.run>1?G.run+' right in a row':'')+'</span></div>'}
 function ask(){const q=G.qs[G.i];G.locked=false;
 if(q.type==='build'){G.placed=[];G.kept=false;return renderBuild()}
-view(topbar()+'<div class="coach">'+dex(3,72)+'<div class="bubble">'+esc(q.hint)+'</div></div><div class="card"><div class="typed" id="sent">'+q.html+'</div></div><p class="prompt">'+esc(q.prompt)+'</p><div class="opts" id="opts">'+q.opts.map((o,i)=>'<button class="op" data-act="ans" data-i="'+i+'"><b>'+'ABCD'[i]+'</b><span>'+esc(o)+'</span></button>').join('')+'</div><div id="after"></div>')}
+if(q.type==='say')return renderSpeak();
+view(topbar()+'<div class="coach">'+dex(3,72)+'<div class="bubble">'+esc(q.hint)+'</div></div><div class="card">'+(q.audio?'<div class="aud" id="sent"><button class="play" data-act="play1" aria-label="Play the sentence">'+SPK+'<span>Play</span></button><button class="listen" data-act="play2">Slower</button></div>':'<div class="typed" id="sent">'+q.html+'</div>')+'</div><p class="prompt">'+esc(q.prompt)+'</p><div class="opts" id="opts">'+q.opts.map((o,i)=>'<button class="op" data-act="ans" data-i="'+i+'"><b>'+'ABCD'[i]+'</b><span>'+esc(o)+'</span></button>').join('')+'</div><div id="after"></div>');if(q.audio)speak(fullText(q))}
 function answer(i){if(G.locked)return;G.locked=true;const q=G.qs[G.i],o=q.opts[i],ok=o===q.ans;
 record(ok,q);
 document.querySelectorAll('.op').forEach((b,j)=>{const v=q.opts[j];if(v===q.ans)b.classList.add('ok');else if(j===i)b.classList.add('no');else b.classList.add('dim');b.disabled=true});
+if(q.audio){const c=$('#sent');c.className='typed';c.innerHTML=withSlot(q.src[0],q.src[4],'<span class="fill">'+esc(q.ans)+'</span>',true)}
 const sl=document.querySelector('[data-slot]');if(sl){sl.className='fill';sl.textContent=q.ans}
 const c=document.querySelector('.coach');c.innerHTML=dex(ok?1:2,72)+'<div class="bubble">'+(ok?pickLine(['Nice one.','Spot on.','Exactly right.','You got it.']):'Not quite. Here\'s why.')+'</div>';
 $('#after').innerHTML='<div class="why"><b>'+esc(TN[q.tense])+'</b>'+esc(q.why)+listen(fullText(q))+'</div><button class="btn btn-ink" data-act="next" style="margin-top:12px;width:100%">'+(G.i===G.qs.length-1?'See results':'Next question')+'</button>';
@@ -518,6 +540,27 @@ G.busy=true;renderMatch('no');setTimeout(()=>{G.open=[];G.busy=false;renderMatch
 
 function emptyReview(){view('<div class="bar"><button class="x" data-act="home" aria-label="Back to home">×</button><span class="h1">Mistakes</span></div><div class="coach">'+dex(1,72)+'<div class="bubble">Nothing to review right now. When you miss an answer in any game, it lands here until you get it right twice in a row.</div></div><button class="btn btn-ink" data-act="home">Back to home</button>')}
 
+const SRC=(()=>{try{return window.SpeechRecognition||window.webkitSpeechRecognition||null}catch(e){return null}})();
+function unsupported(m){view('<div class="bar"><button class="x" data-act="home" aria-label="Back to home">×</button><span class="h1">'+esc(MNAME[m])+'</span></div><div class="coach">'+dex(2,72)+'<div class="bubble">'+(m==='speak'?'This browser can\'t listen to your voice. Try Chrome on Android or a computer, or Safari on iPhone.':'This browser can\'t read sentences aloud. Try Chrome or Safari.')+'</div></div><button class="btn btn-ink" data-act="home">Back to home</button>')}
+const normW=t=>t.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean);
+function align(a,b){const n=a.length,m=b.length,d=Array.from({length:n+1},()=>new Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);const hit=new Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){hit[i]=true;i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}return hit}
+let REC=null;
+function renderSpeak(res){const q=G.qs[G.i];const words=q.text.split(' ');
+let card='<div class="typed" id="sent">'+(res?words.map((w,k)=>'<span class="'+(res.hit[k]?'w-ok':'w-miss')+'">'+esc(w)+'</span>').join(' '):esc(q.text))+'</div>';
+const fb=res?'<div class="why"><b>'+(res.pct>=80?'Clear. '+res.pct+'% matched.':res.pct+'% matched. Try the red words again.')+'</b><span class="muted">I heard: "'+esc(res.heard)+'"</span></div>':'';
+view(topbar()+'<div class="coach">'+dex(res?(res.pct>=80?1:2):3,72)+'<div class="bubble">'+(res?(res.pct>=80?pickLine(['Sounds good.','Nicely said.','Clear and natural.']):'Almost. Listen once, then try again.'):'Tap the mic, then read the sentence aloud.')+'</div></div><div class="card">'+card+'</div><div>'+listen(q.text)+'</div><button class="mic" data-act="mic" aria-label="Start speaking">'+MIC+'<span id="micl">'+(res?'Try again':'Tap to speak')+'</span></button><p class="err" id="err" role="alert"></p>'+fb+(res?'<button class="btn btn-ink" data-act="next" style="width:100%">'+(G.i===G.qs.length-1?'See results':'Next sentence')+'</button>':''),true)}
+const MIC='<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+function mic(){if(!SRC||!G||G.mode!=='speak')return;const q=G.qs[G.i];const btn=document.querySelector('.mic');const err=$('#err');
+if(REC){try{REC.stop()}catch(e){}return}
+try{REC=new SRC();REC.lang='en-US';REC.interimResults=false;REC.maxAlternatives=3}catch(e){err.textContent='Speech input isn\'t available here.';return}
+btn.classList.add('on');$('#micl').textContent='Listening... tap to stop';err.textContent='';let got=false;
+REC.onresult=e=>{got=true;const target=normW(q.text);let best=null;for(const alt of e.results[0]){const hit=align(target,normW(alt.transcript));const pct=Math.round(hit.filter(Boolean).length/target.length*100);if(!best||pct>best.pct)best={pct,hit,heard:alt.transcript}}
+if(!q.tries){q.tries=0}q.tries++;if(best.pct>=80&&!q.passed){q.passed=true;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else if(best.pct<80&&q.tries===1){G.run=0}
+if(!q.passed&&!G.missed.includes(q))G.missed.push(q);if(q.passed)G.missed=G.missed.filter(x=>x!==q);REC=null;renderSpeak(best)};
+REC.onerror=e=>{const c=e.error;err.textContent=c==='not-allowed'||c==='service-not-allowed'?'Microphone access is blocked. Allow it in your browser settings, then try again.':c==='no-speech'?'I didn\'t hear anything. Try again a little louder.':c==='network'?'Speech check needs an internet connection.':'Something went wrong. Try again.'};
+REC.onend=()=>{if(!got){REC=null;const b=document.querySelector('.mic');if(b){b.classList.remove('on');$('#micl').textContent='Tap to speak'}}};
+try{REC.start()}catch(e){REC=null;btn.classList.remove('on');err.textContent='Couldn\'t start the microphone. Try again.'}}
+
 /* ---------- results ---------- */
 function results(){CUR='results';clearInterval(timer);if(!G||G.over)return;G.over=true;const m=G.mode;ST.plays[m]=(ST.plays[m]||0)+1;let big,sub,pct,isBest=false;
 if(m==='match'){const secs=Math.round((Date.now()-G.t0)/1000);big=G.moves+'<small> moves</small>';sub='6 pairs in '+secs+' seconds';pct=G.moves<=8?1:G.moves<=11?.75:.5;if(ST.best.match==null||G.moves<ST.best.match){ST.best.match=G.moves;isBest=true}}
@@ -548,7 +591,7 @@ view('<div class="bar"><button class="x" data-act="home" aria-label="Back to hom
 
 /* ---------- events ---------- */
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
-if(a==='home'){G=null;home()}
+if(a==='home'){if(REC){try{REC.abort()}catch(e){}REC=null}try{speechSynthesis.cancel()}catch(e){}G=null;home()}
 else if(a==='play')start(b.dataset.m);
 else if(a==='daily')start('daily');
 else if(a==='ans')answer(+b.dataset.i);
@@ -561,6 +604,9 @@ else if(a==='check')checkBuild();
 else if(a==='flip')flip(+b.dataset.i);
 else if(a==='topic'){ST.topic=b.dataset.t;save();home();const t=document.querySelector('.topics');if(t)t.scrollIntoView({block:'center'})}
 else if(a==='say')speak(b.dataset.t);
+else if(a==='play1'){const q=G&&G.qs[G.i];if(q)speak(fullText(q))}
+else if(a==='play2'){const q=G&&G.qs[G.i];if(q)speakSlow(fullText(q))}
+else if(a==='mic')mic();
 else if(a==='signin')signIn();
 else if(a==='signout')signOutNow();
 else if(a==='history')historyView();
