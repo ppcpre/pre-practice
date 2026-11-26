@@ -146,3 +146,47 @@ test('history lists played rounds and tense accuracy', async ({ page }) => {
   await expect(page.locator('.hr')).toContainText('10/10');
   await expect(page.locator('.tb')).toHaveCount(7);
 });
+
+test('cleared mistakes come back for spaced review', async ({ page }) => {
+  const q = (await import('./helpers.mjs')).BANK[0];
+  const key = 'b:' + q[0];
+  await fresh(page, { ...seenAll, spaced: { [key]: { due: Date.now() - 1000, step: 1 } } });
+  await expect(page.locator('[data-m=review] .fcount')).toHaveText('1');
+  await page.click('[data-m=review]');
+  await answerRight(page);
+  await page.click('[data-act=next]');
+  await page.click('[data-act=home]');
+  await expect(page.locator('[data-m=review] .fcount')).toHaveCount(0);
+  const sp = await page.evaluate((k) => JSON.parse(localStorage.getItem('tensetime.v1')).spaced[k], key);
+  expect(sp.step).toBe(2);
+  expect(sp.due).toBeGreaterThan(Date.now() + 6 * 864e5);
+});
+
+test('share result creates a PNG card', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.canShare = () => true;
+    navigator.share = async (d) => { window.__shared = { type: d.files[0].type, size: d.files[0].size, text: d.text }; };
+  });
+  await fresh(page, seenAll);
+  await openMode(page, 'quick');
+  for (let i = 0; i < 10; i++) { await answerRight(page); await page.click('[data-act=next]'); }
+  await page.click('[data-act=share]');
+  await expect.poll(() => page.evaluate(() => window.__shared && window.__shared.size)).toBeGreaterThan(20000);
+  const shared = await page.evaluate(() => window.__shared);
+  expect(shared.type).toBe('image/png');
+  expect(shared.text).toContain('10/10');
+});
+
+test('works offline after the first visit', async ({ page, context }) => {
+  await fresh(page, seenAll);
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('.tc')).toBeVisible();
+  await openMode(page, 'quick');
+  await answerRight(page);
+  await expect(page.locator('.why')).toBeVisible();
+  await context.setOffline(false);
+});

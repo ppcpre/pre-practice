@@ -62,6 +62,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outlin
 .lvl{display:flex;gap:4px;flex-shrink:0}
 .fr{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;margin:-6px -4px -8px 0}
 .fart{display:block}
+.shareimg{display:block;width:100%;border-radius:12px;box-shadow:0 1px 0 var(--shadow)}
 .howto{display:flex;flex-direction:column;gap:12px}
 .steps{margin:0;padding-left:22px;font-size:17px;line-height:1.5;display:flex;flex-direction:column;gap:6px}
 .exa{font-weight:700;margin-top:6px;font-size:16px}
@@ -285,7 +286,22 @@ const BANK=[
 ["Since the launch, we ___ response time by 40%.", "have reduced", ["reduce", "reduced", "are reducing"], "pp", "Since the launch", "Since + a past point up to now: have + V3.", "pres"],
 ["Does anyone have questions? I ___ be happy to answer them.", "will", ["was", "have", "am"], "wi", "Does anyone have questions", "An offer to the audience: will.", "pres"],
 ["Our users ___ for a mobile version for months.", "have been asking", ["ask", "asked", "will ask"], "ppc", "for months", "For + a period up to now, still going: have been + V-ing.", "pres"],
-["This chart ___ the monthly active users for 2026.", "shows", ["showed", "has shown", "is show"], "ps", "This chart", "Describing a chart on screen: present simple.", "pres"]
+["This chart ___ the monthly active users for 2026.", "shows", ["showed", "has shown", "is show"], "ps", "This chart", "Describing a chart on screen: present simple.", "pres"],
+["Good morning, everyone. Today I ___ about our cloud migration plan.", "am going to talk", ["talked", "have talked", "talk"], "gt", "Today", "Announcing the plan for your talk: be going to.", "pres"],
+["As this slide shows, the number of tickets ___ every month since March.", "has fallen", ["fall", "is falling", "will fall"], "pp", "since March", "Since + a start point up to now: has + V3.", "pres"],
+["At the moment, three teams ___ the new platform.", "are using", ["use", "used", "have used"], "pc", "At the moment", "At the moment means in progress now.", "pres"],
+["In 2024, we ___ the old system with a cloud-based solution.", "replaced", ["have replaced", "replace", "are replacing"], "pa", "In 2024", "A specific past year: V2.", "pres"],
+["Our support team usually ___ to customers within two hours.", "replies", ["replied", "is replying", "has replied"], "ps", "usually", "A habit: V1 with -s.", "pres"],
+["We ___ user feedback for the last six weeks.", "have been collecting", ["collect", "collected", "will collect"], "ppc", "for the last six weeks", "For + a period up to now, still going: have been + V-ing.", "pres"],
+["Let me move on. I ___ explain the budget next.", "will", ["was", "have", "did"], "wi", "Let me move on", "Moving to the next part of a talk: will.", "pres"],
+["Our roadmap is set. We ___ launch the mobile app in Q2.", "are going to", ["were", "have", "did"], "gt", "Our roadmap is set", "A plan already decided: be going to.", "pres"],
+["This table ___ the cost for each phase.", "compares", ["compared", "has compared", "is compare"], "ps", "This table", "Describing what a slide shows: present simple.", "pres"],
+["Last year, the system ___ down only twice.", "went", ["has gone", "goes", "is going"], "pa", "Last year", "Last year is finished: V2.", "pres"],
+["To date, we ___ 85% of the planned features.", "have delivered", ["deliver", "delivered", "are delivering"], "pp", "To date", "To date counts results up to now: have + V3.", "pres"],
+["Right now, the team ___ the final round of testing.", "is running", ["runs", "ran", "has run"], "pc", "Right now", "Right now means in progress.", "pres"],
+["A: Can you share the slides? B: Sure, I ___ send them after the meeting.", "will", ["am", "did", "have"], "wi", "Sure", "A promise made on the spot: will.", "pres"],
+["Three months ago, the client ___ us to improve the reporting module.", "asked", ["has asked", "asks", "is asking"], "pa", "Three months ago", "Ago marks a finished time: V2.", "pres"],
+["We ___ any major issues since go-live.", "haven't had", ["don't have", "aren't having", "won't have"], "pp", "since go-live", "Since + a past point, negative: haven't + V3.", "pres"]
 ];
 const BUILD=[
 ["We have already completed Phase 1",".","complete","pp"],
@@ -432,7 +448,7 @@ const art=id=>SCENE[id]?'<svg class="fart" width="76" height="58" viewBox="0 0 1
 SCENE.daily=()=>shugo(1)+arm('M84 100 Q100 92 104 78',6)+'<rect x="96" y="54" width="22" height="16" rx="3" fill="'+SR+'" '+SK(2.5)+'/><rect x="103" y="40" width="8" height="15" rx="3" fill="#7A5A3A" '+SK(2.5)+'/><rect x="112" y="78" width="40" height="34" rx="3" fill="'+SP+'" '+SK(2.5)+'/><rect x="118" y="88" width="28" height="12" rx="2" fill="none" stroke="'+SR+'" stroke-width="2.5" transform="rotate(-6 132 94)"/>'+sstar;
 const HOWTO={
 daily:{s:['Answer 5 mixed questions, once a day.','Finish to get today\'s stamp on your time card.','Miss a day and your streak starts again.'],ex:['We ___ the fix <span class="hl">yesterday</span>.','deployed']},
-review:{s:['Every answer you miss in any game is saved here.','Get it right twice in a row to clear it.'],ex:null},
+review:{s:['Every answer you miss in any game is saved here.','Get it right twice in a row to clear it.','Cleared answers come back after 3 days and 7 days, so they stick.'],ex:null},
 quick:{s:['Read the sentence and pick the verb that fits the gap.','The highlighted words are your clue.'],ex:['We ___ the fix <span class="hl">yesterday</span>.','deployed']},
 smart:{s:['Questions focus on the tenses you miss most.','The more you play, the better it targets.'],ex:null},
 detective:{s:['The verb is underlined. Choose which tense it is.','Find the signal word first.'],ex:['We <u>have been fixing</u> this bug for two days.','Present perfect continuous']},
@@ -462,7 +478,7 @@ const topicName=k=>tx(Object.fromEntries(TOPICS)[k]||'',TTH[k]||'');
 const MTH={quick:['เติมคำกริยาให้ถูกต้อง','วอร์มอัพ'],smart:['เน้นโจทย์ tense ที่คุณพลาดบ่อย','โค้ช'],detective:['บอกว่าประโยคใช้ tense อะไร','อ่าน'],listen:['ฟังประโยค แล้วเลือกคำกริยาที่ได้ยิน','ฟัง'],speak:['อ่านออกเสียง แล้วเช็กการพูด','พูด'],match:['จับคู่คำบอกเวลากับ tense','ความจำ'],fix:['แก้ประโยคที่ผิดของเพื่อนร่วมงาน','แก้'],builder:['เรียงคำให้เป็นประโยค','เขียน'],attack:['60 วินาที มี 3 ชีวิต','เร็ว']};
 const GTH={'Now':'ปัจจุบัน','Finished past':'อดีตที่จบแล้ว','Past connected to now':'อดีตที่ยังเกี่ยวกับตอนนี้','Future':'อนาคต'};
 const RTH={wi:'ตัดสินใจตอนพูด สัญญา เสนอช่วย',gt:'แผนที่ตัดสินใจแล้ว หรือมีหลักฐานชัดเจน'};
-const HTH={daily:['ตอบ 5 ข้อคละกัน วันละครั้ง','ทำเสร็จจะได้ตราประทับในบัตรตอกเวลา','ถ้าขาดไปหนึ่งวัน streak จะเริ่มใหม่'],review:['ข้อที่ตอบผิดในทุกเกมจะเก็บไว้ที่นี่','ตอบถูก 2 ครั้งติดกันเพื่อเคลียร์ข้อนั้น'],quick:['อ่านประโยคแล้วเลือกคำกริยาที่เหมาะกับช่องว่าง','คำที่ไฮไลต์คือคำใบ้'],smart:['โจทย์จะเน้น tense ที่คุณพลาดบ่อย','ยิ่งเล่นมาก ยิ่งเลือกโจทย์ได้ตรงขึ้น'],detective:['คำกริยาถูกขีดเส้นใต้ไว้ เลือกว่าเป็น tense อะไร','หาคำบอกเวลาก่อน'],listen:['กด Play แล้วฟัง ประโยคจะถูกซ่อนไว้','เลือกคำกริยาที่ได้ยิน กดช้าลงได้ถ้าต้องการ'],match:['เปิดการ์ดทีละ 2 ใบ','จับคู่คำบอกเวลากับ tense ให้ใช้จำนวนครั้งน้อยที่สุด'],speak:['แตะไมค์แล้วอ่านประโยคออกเสียง','คำสีแดงคือคำที่ยังไม่ชัด ตรง 80% ขึ้นไปถือว่าผ่าน','เบราว์เซอร์จะขออนุญาตใช้ไมค์'],fix:['คำสีแดงคือคำที่ผิด','เลือกรูปที่ถูกต้องมาแทน'],builder:['แตะคำเพื่อเรียงเป็นประโยค','มีคำเกินมา 1 คำ ไม่ต้องใช้'],attack:['ตอบให้ได้มากที่สุดใน 60 วินาที','ตอบผิด 3 ครั้ง รอบนั้นจะจบ']};
+const HTH={daily:['ตอบ 5 ข้อคละกัน วันละครั้ง','ทำเสร็จจะได้ตราประทับในบัตรตอกเวลา','ถ้าขาดไปหนึ่งวัน streak จะเริ่มใหม่'],review:['ข้อที่ตอบผิดในทุกเกมจะเก็บไว้ที่นี่','ตอบถูก 2 ครั้งติดกันเพื่อเคลียร์ข้อนั้น','ข้อที่เคลียร์แล้วจะกลับมาให้ทวนอีกครั้งหลัง 3 วันและ 7 วัน จะได้จำได้นาน'],quick:['อ่านประโยคแล้วเลือกคำกริยาที่เหมาะกับช่องว่าง','คำที่ไฮไลต์คือคำใบ้'],smart:['โจทย์จะเน้น tense ที่คุณพลาดบ่อย','ยิ่งเล่นมาก ยิ่งเลือกโจทย์ได้ตรงขึ้น'],detective:['คำกริยาถูกขีดเส้นใต้ไว้ เลือกว่าเป็น tense อะไร','หาคำบอกเวลาก่อน'],listen:['กด Play แล้วฟัง ประโยคจะถูกซ่อนไว้','เลือกคำกริยาที่ได้ยิน กดช้าลงได้ถ้าต้องการ'],match:['เปิดการ์ดทีละ 2 ใบ','จับคู่คำบอกเวลากับ tense ให้ใช้จำนวนครั้งน้อยที่สุด'],speak:['แตะไมค์แล้วอ่านประโยคออกเสียง','คำสีแดงคือคำที่ยังไม่ชัด ตรง 80% ขึ้นไปถือว่าผ่าน','เบราว์เซอร์จะขออนุญาตใช้ไมค์'],fix:['คำสีแดงคือคำที่ผิด','เลือกรูปที่ถูกต้องมาแทน'],builder:['แตะคำเพื่อเรียงเป็นประโยค','มีคำเกินมา 1 คำ ไม่ต้องใช้'],attack:['ตอบให้ได้มากที่สุดใน 60 วินาที','ตอบผิด 3 ครั้ง รอบนั้นจะจบ']};
 const THR={ps:'บอกกิจวัตร ความจริง หรือตารางเวลา ใช้ V1 (ประธานเอกพจน์เติม s)',pc:'บอกว่ากำลังทำอยู่ตอนนี้หรือช่วงนี้ หรือนัดที่ตกลงแล้ว ใช้ is/am/are + V-ing',pa:'เหตุการณ์จบแล้วในอดีต มีเวลาชัดเจน ใช้ V2 (ห้ามใช้ have + V3 กับเวลาที่จบแล้ว)',pp:'ทำเสร็จแล้วโดยไม่บอกเวลา หรือผลยังเกี่ยวกับตอนนี้ ใช้ have/has + V3',ppc:'ทำต่อเนื่องมาถึงตอนนี้และยังไม่จบ ใช้ have/has been + V-ing',wi:'ตัดสินใจตอนพูด สัญญา หรือเสนอช่วย ใช้ will + V1',gt:'แผนที่ตัดสินใจไว้แล้ว หรือมีหลักฐานว่าจะเกิด ใช้ be going to + V1'};
 function whyText(q){if(ST.lang!=='th')return q.why;if(q.type==='build')return 'ลำดับที่ถูก: '+q.answer.join(' ')+q.punct+' · '+THR[q.tense];const sig=q.src&&q.src[4];return (sig?'"'+sig+'" เป็นคำใบ้ → ':'')+THR[q.tense]}
 function setLang(l){ST.lang=l;save();document.documentElement.lang=l;if(CUR==='stats')stats(true);else if(CUR==='history')historyView(true);else if(CUR==='ref')ref();else home(true)}
@@ -470,8 +486,13 @@ const langSw=()=>'<div class="lang" role="group" aria-label="Language"><button d
 
 /* ---------- mistakes & speech ---------- */
 const qkey=q=>(q.type==='build'?'u:':'b:')+q.src[0];
-function mark(q,ok){ST.mistakes=ST.mistakes||{};const k=qkey(q);if(!ok)ST.mistakes[k]=0;else if(k in ST.mistakes){ST.mistakes[k]++;if(ST.mistakes[k]>=2){delete ST.mistakes[k];G.cleared=(G.cleared||0)+1}}}
-const mcount=()=>Object.keys(ST.mistakes||{}).length;
+const DAY=864e5;
+function mark(q,ok){ST.mistakes=ST.mistakes||{};ST.spaced=ST.spaced||{};const M=ST.mistakes,SP=ST.spaced,k=qkey(q),now=Date.now();
+if(!ok){M[k]=0;delete SP[k]}
+else if(k in M){M[k]++;if(M[k]>=2){delete M[k];SP[k]={due:now+3*DAY,step:1};G.cleared=(G.cleared||0)+1}}
+else if(SP[k]&&SP[k].due<=now){if(SP[k].step>=2)delete SP[k];else SP[k]={due:now+7*DAY,step:2};G.cleared=(G.cleared||0)+1}}
+const dueKeys=()=>{const SP=ST.spaced||{},now=Date.now();return Object.keys(SP).filter(k=>SP[k].due<=now&&!(ST.mistakes&&k in ST.mistakes))};
+const mcount=()=>Object.keys(ST.mistakes||{}).length+dueKeys().length;
 const fullText=q=>q.type==='build'?q.answer.join(' ')+q.punct:q.src[0].replace('___',q.src[1]);
 const canSpeak=(()=>{try{return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance==='function'}catch(e){return false}})();
 function speakSlow(t){speak(t,.7)}
@@ -487,6 +508,7 @@ o.plays=o.plays||{};for(const [k,v] of Object.entries(b.plays||{}))o.plays[k]=Ma
 for(const k of ['answered','correct','bestStreak'])o[k]=Math.max(o[k]||0,b[k]||0);
 o.daily=o.daily||{};for(const [k,v] of Object.entries(b.daily||{}))o.daily[k]=o.daily[k]?Math.min(o.daily[k],v):v;
 o.mistakes=o.mistakes||{};for(const [k,v] of Object.entries(b.mistakes||{}))o.mistakes[k]=k in o.mistakes?Math.min(o.mistakes[k],v):v;
+o.spaced=o.spaced||{};for(const [k,v] of Object.entries(b.spaced||{})){const c=o.spaced[k];if(!c||v.step>c.step||(v.step===c.step&&v.due<c.due))o.spaced[k]=v}
 o.tense=o.tense||{};for(const [k,v] of Object.entries(b.tense||{}))if(!o.tense[k]||v.n>o.tense[k].n)o.tense[k]=v;
 const h=new Map();for(const e of [...(o.history||[]),...(b.history||[])])h.set(e.id,e);o.history=[...h.values()].sort((x,y)=>y.at-x.at).slice(0,200);
 o.seen=Object.assign({},b.seen||{},o.seen||{});if(!o.topic&&b.topic)o.topic=b.topic;if(!o.lang&&b.lang)o.lang=b.lang;return o}
@@ -550,7 +572,7 @@ const weak=TK.filter(k=>T[k]&&T[k].n>=3&&(T[k].c+1)/(T[k].n+2)<.8).sort((a,b)=>(
 if(qs[0])qs[0].hint=seen<10?''+tx('I need a few more answers to spot your weak tenses. Mixing everything for now.','ขอข้อมูลอีกสักหน่อยถึงจะรู้ว่าอ่อน tense ไหน รอบนี้คละทุก tense ไปก่อน')+'':!weak.length?''+tx('No weak spots right now. Here\'s a balanced mix.','ตอนนี้ยังไม่มีจุดอ่อน รอบนี้คละให้เท่าๆ กัน')+'':tx('Focus today: '+weak.map(k=>TN[k].toLowerCase()).join(' and ')+'.','วันนี้เน้น '+weak.map(k=>TN[k]).join(' และ '))}
 if(mode==='listen'){if(!canSpeak)return unsupported('listen');qs=pick(BK,10).map(b=>{const q=qQuick(b,R,false);q.audio=true;q.prompt=''+tx('Which verb did you hear?','ได้ยินคำกริยาอะไร')+'';q.hint=''+tx('Listen. Replay as often as you like.','ฟังให้ดี กดฟังซ้ำได้ไม่จำกัด')+'';return q})}
 if(mode==='speak'){if(!SRC)return unsupported('speak');qs=pick(BK.filter(b=>!/[0-9]|a\.m\.|p\.m\./.test(b[0])),8).map(b=>({type:'say',src:b,tense:b[3],text:b[0].replace('___',b[1]).replace(/^[AB]: /,'')}))}
-if(mode==='review'){const M=ST.mistakes||{};const out=[];for(const k of shuf(Object.keys(M))){const id=k.slice(2);if(k[0]==='b'){const b=BANK.find(x=>x[0]===id);if(b)out.push(Math.random()<.5?qQuick(b,R):qFix(b,R));else delete M[k]}else{const b=BUILD.find(x=>x[0]===id);if(b)out.push(qBuild(b,R));else delete M[k]}if(out.length>=10)break}save();if(!out.length)return emptyReview();qs=out}
+if(mode==='review'){const M=ST.mistakes||{};const out=[];for(const k of shuf([...Object.keys(M),...dueKeys()])){const id=k.slice(2);if(k[0]==='b'){const b=BANK.find(x=>x[0]===id);if(b)out.push(Math.random()<.5?qQuick(b,R):qFix(b,R));else delete M[k]}else{const b=BUILD.find(x=>x[0]===id);if(b)out.push(qBuild(b,R));else delete M[k]}if(out.length>=10)break}save();if(!out.length)return emptyReview();qs=out}
 if(mode==='attack'){qs=[];G={mode,qs,pool:BK,i:0,score:0,run:0,bestRun:0,lives:3,end:Date.now()+60000,missed:[]};return nextAttack()}
 G={mode,qs,i:0,score:0,run:0,bestRun:0,missed:[]};ask()}
 function topbar(){const n=G.qs.length;return '<div class="bar"><button class="x" data-act="home" aria-label="Quit to home">×</button><div class="prog"><div style="width:'+Math.round(G.i/n*100)+'%"></div></div></div><div class="meta"><span>'+esc(MNAME[G.mode])+' · '+tx((G.i+1)+' of '+n,'ข้อ '+(G.i+1)+'/'+n)+(G.mode!=='daily'&&ST.topic&&ST.topic!=='all'?' · '+esc(topicName(ST.topic)):'')+'</span><span>'+(G.run>1?tx(G.run+' right in a row','ถูกติดกัน '+G.run+' ข้อ'):'')+'</span></div>'}
@@ -627,6 +649,30 @@ REC.onerror=e=>{const c=e.error;err.textContent=c==='not-allowed'||c==='service-
 REC.onend=()=>{if(!got){REC=null;const b=document.querySelector('.mic');if(b){b.classList.remove('on');$('#micl').textContent=''+tx('Tap to speak','แตะเพื่อพูด')+''}}};
 try{REC.start()}catch(e){REC=null;btn.classList.remove('on');err.textContent=''+tx('Couldn\'t start the microphone. Try again.','เปิดไมค์ไม่ได้ ลองอีกครั้ง')+''}}
 
+const SHR='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+async function shareCard(){if(!G||!G.card)return;const C=G.card,sk=streak(),W=1080,H=1350;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+try{await document.fonts.ready}catch(e){}
+const F=(w,px)=>w+' '+px+"px Gabarito, Anuphan, system-ui, sans-serif";
+c.fillStyle='#D9E1E8';c.fillRect(0,0,W,H);c.fillStyle='#FBFAF5';rrect(c,70,90,940,1180,28);c.fill();
+c.strokeStyle='#F2A0A8';c.lineWidth=3;c.beginPath();c.moveTo(150,90);c.lineTo(150,1270);c.stroke();
+c.strokeStyle='#C9D4E5';c.lineWidth=2;for(let y=430;y<1240;y+=78){c.beginPath();c.moveTo(70,y);c.lineTo(1010,y);c.stroke()}
+const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 124">'+hugoSVG(C.pct>=.7?1:0)+'</svg>');
+await new Promise(r=>{img.onload=r;img.onerror=r});try{c.drawImage(img,690,80,320,330)}catch(e){}
+c.fillStyle='#1C2541';c.font=F(700,84);c.fillText('Tense time',190,230);
+c.fillStyle='#4A5675';c.font=F(400,38);c.fillText(tx('English for the workday','ภาษาอังกฤษสำหรับคนทำงาน'),190,290);
+const d=new Date();c.fillText(d.toLocaleDateString(ST.lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',year:'numeric'}),190,345);
+c.fillStyle='#1C2541';c.font=F(500,58);c.fillText(MNAME[C.m]||C.m,190,540);
+c.font=F(700,220);c.fillText(C.score,180,800);
+if(sk>0){c.save();c.translate(200,950);c.rotate(-0.05);c.strokeStyle='#D7263D';c.fillStyle='#D7263D';c.lineWidth=6;c.font="700 56px 'Courier Prime', monospace";const t=tx(sk+'-day streak','streak '+sk+' วัน');const w=c.measureText(t).width;rrect(c,-10,-62,w+40,86,10);c.stroke();c.fillText(t,10,0);c.restore()}
+c.fillStyle='#4A5675';c.font=F(400,38);c.fillText(tx('Practice with Hugo and Dex','ฝึกกับ Hugo และ Dex'),190,1180);
+const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)return;
+const text=tx('I scored '+C.score+' in '+(MNAME[C.m]||C.m)+' on Tense time'+(sk?' · '+sk+'-day streak':''),'ได้ '+C.score+' ใน '+(MNAME[C.m]||C.m)+' บน Tense time'+(sk?' · streak '+sk+' วัน':''));
+const file=new File([blob],'tense-time.png',{type:'image/png'});
+try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Tense time',text});return}}catch(e){if(e&&e.name==='AbortError')return}
+const url=URL.createObjectURL(blob);const out=$('#shareout');if(out)out.innerHTML='<img class="shareimg" src="'+url+'" alt="'+esc(text)+'"><p class="muted" style="font-size:14px;text-align:center">'+esc(tx('Press and hold the image to save or share it.','กดค้างที่รูปเพื่อบันทึกหรือแชร์'))+'</p>';
+try{const a=document.createElement('a');a.href=url;a.download='tense-time.png';document.body.appendChild(a);a.click();a.remove()}catch(e){}}
+
 /* ---------- results ---------- */
 function results(){CUR='results';clearInterval(timer);if(!G||G.over)return;G.over=true;const m=G.mode;ST.plays[m]=(ST.plays[m]||0)+1;let big,sub,pct,isBest=false;
 if(m==='match'){const secs=Math.round((Date.now()-G.t0)/1000);big=G.moves+'<small>'+tx(' moves',' ครั้ง')+'</small>';sub=tx('6 pairs in '+secs+' seconds','ครบ 6 คู่ใน '+secs+' วินาที');pct=G.moves<=8?1:G.moves<=11?.75:.5;if(ST.best.match==null||G.moves<ST.best.match){ST.best.match=G.moves;isBest=true}}
@@ -635,12 +681,13 @@ else{const n=G.qs.length;big=G.score+'<small>/'+n+'</small>';pct=G.score/n;sub=m
 ST.history=ST.history||[];ST.history.unshift({id:Date.now()+'-'+m,at:Date.now(),m,tp:(m==='daily'||m==='review'||m==='match')?'all':(ST.topic||'all'),s:m==='match'?G.moves:G.score,n:m==='match'||m==='attack'?0:G.qs.length});ST.history=ST.history.slice(0,200);
 let stamped=false;if(m==='daily'){const k=dkey(new Date());if(!ST.daily[k]){ST.daily[k]=Date.now();stamped=true;lastStamp=k}ST.bestStreak=Math.max(ST.bestStreak||0,streak())}
 save();
+G.card={m,score:m==='match'?G.moves+tx(' moves',' ครั้ง'):m==='attack'?G.score+tx(' correct',' ข้อ'):G.score+'/'+G.qs.length,pct};
 const mood=pct>=.7?1:pct>=.4?0:2;
 const line=m==='daily'?(stamped?tx('Stamped. '+(streak()>1?streak()+' days in a row.':'Day one of your streak.'),'ประทับตราแล้ว '+(streak()>1?'ติดต่อกัน '+streak()+' วัน':'วันแรกของ streak')):''+tx('Extra practice done. Your stamp is already in.','ฝึกเพิ่มเสร็จแล้ว วันนี้ประทับตราไปแล้ว')+''):pct>=.9?''+tx('Excellent. You\'re ready for the meeting.','ยอดเยี่ยม พร้อมเข้าประชุมแล้ว')+'':pct>=.7?''+tx('Great work. Check the ones you missed.','เก่งมาก ทบทวนข้อที่พลาดอีกนิด')+'':pct>=.4?''+tx('Good effort. One more round?','ทำได้ดี เล่นอีกรอบไหม')+'':''+tx('Every expert starts here. Try again slowly.','ทุกคนเริ่มจากตรงนี้ ค่อยๆ ลองใหม่')+'';
 const missed=(G.missed||[]).slice(0,6).map(q=>q.type==='build'?'<div class="mi paper"><div class="typed">'+esc(q.answer.join(' ')+q.punct)+'</div><div class="muted">'+esc(TN[q.tense])+'</div>'+listen(fullText(q))+'</div>':'<div class="mi paper"><div class="typed">'+esc(q.src[0].replace('___',q.src[1]))+'</div><div class="muted">'+esc(TN[q.tense])+'</div>'+listen(fullText(q))+'</div>').join('');
 view('<div class="bar"><button class="x" data-act="home" aria-label="'+tx('Back to home','กลับหน้าหลัก')+'">×</button><span class="muted">'+esc(MNAME[m])+'</span></div><section class="res">'+hugo(mood,150)+'<div class="score">'+big+'</div>'+(sub?'<div class="muted">'+esc(sub)+'</div>':'')+(isBest?'<span class="stamp" style="transform:rotate(-4deg);margin-top:6px">'+tx('NEW BEST','สถิติใหม่')+'</span>':'')+'<div class="bubble" style="margin-top:10px">'+esc(line)+'</div></section>'+
 (missed?'<p class="grp">'+tx('Review the ones you missed','ทบทวนข้อที่ตอบผิด')+'</p><div class="missed">'+missed+'</div>':'')+
-'<div class="row2"><button class="btn btn-line" data-act="home">'+tx('Home</button>','หน้าหลัก</button>')+'<button class="btn btn-ink" data-act="play" data-m="'+m+'">'+(m==='daily'?''+tx('Practice again','ฝึกอีกรอบ')+'':''+tx('Play again','เล่นอีกรอบ')+'')+'</button></div>')}
+'<button class="btn btn-line" data-act="share">'+SHR+'<span>'+tx('Share result','แชร์ผล')+'</span></button><div id="shareout"></div><div class="row2"><button class="btn btn-line" data-act="home">'+tx('Home</button>','หน้าหลัก</button>')+'<button class="btn btn-ink" data-act="play" data-m="'+m+'">'+(m==='daily'?''+tx('Practice again','ฝึกอีกรอบ')+'':''+tx('Play again','เล่นอีกรอบ')+'')+'</button></div>')}
 
 /* ---------- reference & stats ---------- */
 function ref(){CUR='ref';let g='',h='';REF.forEach(r=>{if(r.g!==g){g=r.g;h+='<p class="grp">'+esc(tx(g,GTH[g]))+'</p>'}h+='<div class="rc paper"><h3>'+esc(TN[r.k])+'</h3><div class="f">'+esc(r.f)+'</div><div class="sg">'+tx('Signal words: ','คำบอกเวลา: ')+''+esc(tx(r.s,RTH[r.k]||r.s))+'</div><div class="ex">'+esc(r.e)+'</div>'+listen(r.e)+'</div>'});
@@ -675,13 +722,14 @@ else if(a==='play1'){const q=G&&G.qs[G.i];if(q)speak(fullText(q))}
 else if(a==='play2'){const q=G&&G.qs[G.i];if(q)speakSlow(fullText(q))}
 else if(a==='mic')mic();
 else if(a==='lang')setLang(b.dataset.l);
+else if(a==='share')shareCard();
 else if(a==='signin')signIn();
 else if(a==='signout')signOutNow();
 else if(a==='history')historyView();
 else if(a==='ref')ref();
 else if(a==='stats')stats()});
 document.documentElement.lang=ST.lang==='th'?'th':'en';home();initCloud();
-try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 })();
 </script>
 </body>
