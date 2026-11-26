@@ -1,0 +1,29 @@
+// CI check: validates app files and question data. Run: node scripts/check.mjs
+import { readFileSync, existsSync } from 'node:fs';
+const fail = [];
+const html = readFileSync('public/index.html', 'utf8');
+const js = html.split('<script>')[1]?.split('</script>')[0] ?? '';
+try { new Function(js); } catch (e) { fail.push('Script syntax error: ' + e.message); }
+const grab = name => { const m = js.match(new RegExp('const ' + name + '=(\\[[\\s\\S]*?\\n\\]);')); return m ? (0, eval)(m[1]) : null; };
+const TENSES = ['ps', 'pc', 'pa', 'pp', 'ppc', 'wi', 'gt'];
+const BANK = grab('BANK'), BUILD = grab('BUILD');
+if (!BANK) fail.push('BANK not found'); else BANK.forEach((b, i) => {
+  const [s, a, w, t, sig] = b, id = `BANK[${i}] "${s}"`;
+  if ((s.match(/___/g) || []).length !== 1) fail.push(id + ': needs exactly one ___');
+  if (!Array.isArray(w) || w.length !== 3) fail.push(id + ': needs 3 wrong options');
+  else if (w.includes(a) || new Set(w).size !== 3) fail.push(id + ': duplicate options');
+  if (!TENSES.includes(t)) fail.push(id + ': unknown tense ' + t);
+  if (sig && !s.includes(sig)) fail.push(id + ': signal "' + sig + '" not in sentence');
+});
+if (!BUILD) fail.push('BUILD not found'); else BUILD.forEach((b, i) => {
+  const [s, p, x, t] = b, id = `BUILD[${i}] "${s}"`;
+  if (!['.', '?'].includes(p)) fail.push(id + ': punctuation must be . or ?');
+  if (!TENSES.includes(t)) fail.push(id + ': unknown tense ' + t);
+  if (s.split(' ').includes(x)) fail.push(id + ': distractor appears in sentence');
+});
+try { JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8')); } catch (e) { fail.push('manifest.webmanifest is not valid JSON'); }
+const sw = readFileSync('public/sw.js', 'utf8');
+for (const f of (sw.match(/'\.\/[^']+'/g) || []).map(x => x.slice(3, -1)).filter(Boolean))
+  if (!existsSync('public/' + f)) fail.push('sw.js caches missing file: ' + f);
+if (fail.length) { console.error('Checks failed:\n- ' + fail.join('\n- ')); process.exit(1); }
+console.log(`All checks passed: ${BANK.length} fill-in questions, ${BUILD.length} builder sentences.`);

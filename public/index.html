@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tense time</title>
+<meta name="theme-color" content="#D9E1E8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--desk:#D9E1E8;--paper:#FBFAF5;--ink:#1C2541;--ink2:#4A5675;--ink3:#8A95AA;--rule:#C9D4E5;--or:#FF8A3D;--onor:#1C2541;--red:#D7263D;--hl:#FFE45C;--m1:#F3D98E;--m2:#EECF78;--m3:#E9C665;--mink:#5C4A12;--mink2:#6E5A1C;--shadow:#B8C2CC}
+@media (prefers-color-scheme:dark){:root{--desk:#141A26;--paper:#1F2737;--ink:#E8ECF3;--ink2:#A3AEC4;--ink3:#6B7790;--rule:#33405A;--red:#FF5C70;--hl:rgba(255,228,92,.38);--m1:#6E5C2C;--m2:#665429;--m3:#5D4C24;--mink:#F6E7BA;--mink2:#E2CF98;--shadow:#0B0F17}}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--desk);color:var(--ink);font-family:'Gabarito',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;min-height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 28px);display:flex;flex-direction:column;gap:16px}
+.paper{background:var(--paper);border-radius:6px;box-shadow:0 1px 0 var(--shadow)}
+.muted{color:var(--ink2)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:12px;font-weight:700;font-size:17px;padding:0 18px}
+.btn-or{background:var(--or);color:var(--onor)}
+.btn-ink{background:var(--ink);color:var(--paper)}
+.btn-line{box-shadow:inset 0 0 0 1.5px var(--ink);font-weight:500}
+.row2{display:flex;gap:10px}.row2>*{flex:1}
+.bubble{background:var(--paper);border-radius:14px 14px 14px 3px;padding:9px 12px;font-size:15px;line-height:1.4;box-shadow:0 1px 0 var(--shadow)}
+
+.hd{position:relative;display:flex;justify-content:space-between;align-items:flex-start;min-height:120px}
+.logo{font-size:36px;font-weight:700;letter-spacing:-0.025em;line-height:.9;padding-top:22px}
+.logo small{display:block;font-size:15px;font-weight:400;letter-spacing:0;color:var(--ink2);margin-top:8px}
+.hugo{position:absolute;right:-8px;top:-18px}
+.hugo-say{max-width:64%;margin-top:-26px}
+
+.tc{position:relative;padding:16px 16px 10px;border-radius:4px 4px 16px 16px}
+.tc:before{content:'';position:absolute;left:50%;top:-1px;width:48px;height:12px;margin-left:-24px;background:var(--desk);border-radius:0 0 12px 12px}
+.tch{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.tch b{font-size:20px}
+.tcr{display:grid;grid-template-columns:52px 1fr;align-items:center;min-height:36px;border-bottom:1px solid var(--rule);font-size:15px}
+.tcr:last-child{border-bottom:none}
+.tcr .d{color:var(--ink2)}.tcr.today .d{color:var(--ink);font-weight:700}.tcr.later .d{color:var(--ink3)}
+.stamp{font-family:'Courier Prime',monospace;font-weight:700;color:var(--red);border:2px solid var(--red);border-radius:4px;padding:0 7px;font-size:14px;justify-self:start;opacity:.88}
+.miss{color:var(--ink3);font-size:14px}
+.clockin{justify-self:stretch;display:flex;justify-content:space-between;align-items:center;background:var(--or);color:var(--onor);border-radius:10px;font-weight:700;font-size:16px;padding:9px 12px;margin:5px 0}
+.clockin span:last-child{font-weight:400;font-size:14px}
+@media (prefers-reduced-motion:no-preference){.thump{animation:thump .55s cubic-bezier(.2,1.6,.4,1) both}}
+@keyframes thump{0%{transform:scale(2.4) rotate(-12deg);opacity:0}100%{opacity:.88}}
+
+.drawer{display:flex;flex-direction:column;padding-top:16px}
+.fold{position:relative;text-align:left;background:var(--m1);border-radius:0 12px 12px 12px;padding:14px 16px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 1px 0 rgba(0,0,0,.12);width:100%}
+.fold:not(:last-child){padding-bottom:30px}
+.fold+.fold{margin-top:-12px;padding-top:26px}
+.fold.f2{background:var(--m2)}.fold.f3{background:var(--m3)}
+.tab{position:absolute;top:-17px;height:19px;padding:0 11px;background:inherit;border-radius:8px 8px 0 0;font-size:13px;color:var(--mink);display:flex;align-items:center}
+.fold .t{font-size:19px;font-weight:500;color:var(--mink)}
+.fold .s{font-size:14px;color:var(--mink2);margin-top:2px}
+.fold .best{font-size:13px;color:var(--mink2);margin-top:4px}
+.lvl{display:flex;gap:4px;flex-shrink:0}
+.lvl i{width:8px;height:8px;border-radius:50%;background:var(--mink);display:block}
+.lvl i.o{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mink)}
+.dexnote{display:flex;align-items:flex-end;gap:4px}
+.note{background:#FFE45C;color:#1C2541;padding:14px 16px;transform:rotate(-1.2deg);font-size:16px;box-shadow:0 2px 0 #D9BE2E;text-align:left;flex:1;line-height:1.35}
+.note b{display:block;font-size:18px}
+.topics{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:-4px}
+.tp{padding:8px 13px;border-radius:999px;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--ink2);color:var(--ink2)}
+.tp.on{background:var(--ink);color:var(--paper);box-shadow:none;font-weight:500}
+.statlink{align-self:center;font-size:15px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;padding:8px}
+
+.bar{display:flex;align-items:center;gap:12px}
+.x{width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink);display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;flex-shrink:0}
+.prog{flex:1;height:6px;border-radius:9px;background:var(--rule);overflow:hidden}
+.prog div{height:100%;background:var(--ink);border-radius:9px;transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--ink2)}
+.coach{display:flex;align-items:flex-end;gap:6px}
+.coach .bubble{flex:1;margin-bottom:24px}
+.card{position:relative;padding:18px 16px 16px 36px;background-color:var(--paper);background-image:repeating-linear-gradient(transparent 0 29px,var(--rule) 29px 30px);background-position:0 46px;border-radius:6px;box-shadow:0 1px 0 var(--shadow);min-height:110px}
+.card:before{content:'';position:absolute;left:22px;top:0;bottom:0;width:1.5px;background:#F2A0A8}
+.typed{font-family:'Courier Prime',monospace;font-size:20px;line-height:30px}
+.hl{background:linear-gradient(transparent 38%,var(--hl) 38% 90%,transparent 90%)}
+.blank{display:inline-block;min-width:100px;border-bottom:2.5px solid var(--ink);height:22px;vertical-align:-2px}
+.fill{border-bottom:2.5px solid var(--ink);font-weight:700}
+.bad{color:var(--red);text-decoration:line-through;text-decoration-thickness:2px}
+.flag{color:var(--red);font-weight:700;border-bottom:2.5px dashed var(--red)}
+.prompt{font-size:15px;color:var(--ink2)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.op{display:flex;gap:12px;align-items:center;text-align:left;background:var(--paper);border-radius:12px;padding:12px 14px;font-size:17px;min-height:54px;box-shadow:0 1px 0 var(--shadow)}
+.op b{width:28px;height:28px;flex-shrink:0;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500}
+.op.ok{background:var(--ink);color:var(--paper)}.op.ok b{box-shadow:inset 0 0 0 1.5px var(--or);color:var(--or)}
+.op.no{box-shadow:inset 0 0 0 2px var(--red);color:var(--red)}.op.no span{text-decoration:line-through}.op.no b{box-shadow:inset 0 0 0 1.5px var(--red)}
+.op.dim{opacity:.5}
+.why{font-size:15px;line-height:1.5;padding:12px 14px;border-radius:12px;background:var(--paper)}
+.why b{display:block;font-size:16px;margin-bottom:2px}
+.err{color:var(--red);font-size:14px;min-height:18px}
+
+.slots{display:flex;flex-wrap:wrap;gap:6px;min-height:46px;align-content:flex-start;font-family:'Courier Prime',monospace;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--paper);border-radius:10px;padding:9px 12px;font-family:'Courier Prime',monospace;font-size:17px;box-shadow:0 1px 0 var(--shadow)}
+.chip.on{background:var(--ink);color:var(--paper)}
+.chip.used{visibility:hidden}
+
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mc{aspect-ratio:1/1.05;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:15px;line-height:1.2;background:var(--ink);color:var(--paper);box-shadow:0 1px 0 var(--shadow)}
+.mc.back{background-image:repeating-linear-gradient(45deg,transparent 0 8px,rgba(255,255,255,.07) 8px 16px)}
+.mc.face{background:var(--paper);color:var(--ink)}
+.mc.face.sig{font-family:'Courier Prime',monospace;font-weight:700}
+.mc.done{background:var(--hl);color:#1C2541}
+@media (prefers-color-scheme:dark){.mc.done{background:#FFE45C}}
+
+.lives{display:flex;gap:4px;color:var(--red);font-size:18px}
+.clockbig{font-family:'Courier Prime',monospace;font-weight:700;font-size:22px}
+
+.res{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:4px}
+.score{font-size:72px;font-weight:700;letter-spacing:-0.04em;line-height:1}
+.score small{font-size:28px;color:var(--ink2);letter-spacing:0}
+.missed{display:flex;flex-direction:column;gap:8px}
+.mi{padding:12px 14px;font-size:15px;line-height:1.45}
+.mi .typed{font-size:16px;line-height:24px}
+
+.ref{display:flex;flex-direction:column;gap:12px}
+.rc{padding:14px 16px 14px 36px;position:relative}
+.rc:before{content:'';position:absolute;left:22px;top:0;bottom:0;width:1.5px;background:#F2A0A8}
+.rc h3{font-size:19px;font-weight:700}
+.rc .f{font-family:'Courier Prime',monospace;font-weight:700;font-size:16px;margin-top:4px}
+.rc .sg{font-size:14px;color:var(--ink2);margin-top:4px}
+.rc .ex{font-family:'Courier Prime',monospace;font-size:16px;margin-top:8px;line-height:1.4}
+.grp{font-size:15px;color:var(--ink2);margin:6px 0 -4px 4px}
+.h1{font-size:28px;font-weight:700;letter-spacing:-0.02em}
+
+.st{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sbox{padding:14px}
+.sbox .v{font-size:30px;font-weight:700;letter-spacing:-0.02em}
+.sbox .k{font-size:14px;color:var(--ink2)}
+.slist .r{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--rule);font-size:16px}
+.slist .r:last-child{border:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+(()=>{
+/* ---------- data ---------- */
+const TN={ps:'Present simple',pc:'Present continuous',pa:'Past simple',pp:'Present perfect',ppc:'Present perfect continuous',wi:'Will',gt:'Be going to'};
+const TK=Object.keys(TN);
+const BANK=[
+["The system ___ a backup every night.","runs",["ran","is running","has run"],"ps","every night","Every night is a routine, so use V1. Add -s for a singular subject."],
+["She usually ___ the meeting minutes.","writes",["wrote","is writing","has written"],"ps","usually","Usually signals a habit. Use V1 with -s for she."],
+["Our team ___ a stand-up at 9 a.m. every day.","has",["had","is having","has had"],"ps","every day","A daily routine uses the present simple."],
+["Cloud Run ___ up automatically when traffic grows.","scales",["scaled","is scaling","has scaled"],"ps","when traffic grows","A general fact about how a system works uses the present simple."],
+["The meeting ___ at 2 p.m. every Tuesday.","starts",["started","is starting","has started"],"ps","every Tuesday","Schedules and routines use the present simple."],
+["Please wait. The team ___ the server now.","is restarting",["restarts","restarted","has restarted"],"pc","now","Now means the action is in progress: am/is/are + V-ing."],
+["I can't join the call. I ___ a client meeting at the moment.","am attending",["attend","attended","have attended"],"pc","at the moment","At the moment signals something in progress."],
+["I ___ the client on Friday. We booked it last week.","am meeting",["meet","met","have met"],"pc","We booked it","A fixed arrangement in the future often uses the present continuous."],
+["Right now, QA ___ the release candidate.","is reviewing",["reviews","reviewed","has reviewed"],"pc","Right now","Right now signals an action in progress."],
+["We ___ the API docs this week, so the page may change.","are updating",["update","updated","will updated"],"pc","this week","A temporary activity around now uses the present continuous."],
+["We ___ the fix yesterday.","deployed",["have deployed","deploy","are deploying"],"pa","yesterday","Yesterday is a finished time, so use V2. Don't use have + V3 with a finished time."],
+["The client ___ the TOR last Monday.","approved",["has approved","approves","is approving"],"pa","last Monday","Last Monday is a finished time: past simple."],
+["We ___ the contract two weeks ago.","signed",["have signed","sign","are signing"],"pa","two weeks ago","Ago always points to a finished time: past simple."],
+["___ you join the workshop last Friday?","Did",["Have","Do","Are"],"pa","last Friday","Questions about a finished time use Did + V1."],
+["The system ___ down for two hours last night.","was",["has been","is","will be"],"pa","last night","The past simple of be is was or were."],
+["The project ___ in March 2025.","started",["has started","starts","is starting"],"pa","in March 2025","A specific past date uses the past simple."],
+["We ___ Phase 1 already.","have completed",["are completing","complete","will complete"],"pp","already","Already shows a result now: have/has + V3."],
+["Have you ___ the report yet?","sent",["send","sending","sends"],"pp","yet","After have, use V3. Yet asks whether something is done."],
+["We ___ UAT, so we can go live now.","have finished",["finish","are finishing","will finish"],"pp","so we can go live now","The action is done and the result matters now."],
+["I have just ___ the file to the shared drive.","uploaded",["upload","uploading","uploads"],"pp","just","Just + have + V3 means it happened a moment ago."],
+["So far, we ___ three critical bugs.","have found",["find","are finding","will find"],"pp","So far","So far counts results up to now: have + V3."],
+["The vendor ___ the invoice yet.","hasn't sent",["isn't sending","doesn't send","won't send"],"pp","yet","Negative + yet: hasn't/haven't + V3."],
+["We ___ on this bug for two days.","have been working",["work","worked","are working"],"ppc","for two days","For + a period, and still going: have been + V-ing."],
+["The vendor ___ the database since Monday.","has been migrating",["migrates","migrated","is migrating"],"ppc","since Monday","Since + a start point, still in progress: has been + V-ing."],
+["I'm tired. I ___ slides all morning.","have been preparing",["prepare","will prepare","am prepare"],"ppc","all morning","A long activity up to now: have been + V-ing."],
+["How long have you ___ for the build?","been waiting",["waiting","be waiting","wait"],"ppc","How long","How long + have been + V-ing asks about duration."],
+["A: The link is broken. B: OK, I ___ it right away.","will fix",["fixed","have fixed","am fixed"],"wi","right away","A decision made while speaking uses will."],
+["Don't worry. I ___ send you the minutes after the meeting.","will",["was","have","did"],"wi","Don't worry","A promise uses will + V1."],
+["A: We need more testers. B: I ___ ask the QA team.","will",["am","did","have"],"wi","We need more testers","Offering help on the spot uses will."],
+["It's in the plan. We ___ migrate the database next month.","are going to",["will be","have","did"],"gt","It's in the plan","A plan made earlier uses be going to."],
+["We have the budget, so we ___ hire two developers.","are going to",["were","have","did"],"gt","We have the budget","A decided plan: be going to + V1."],
+["Look at those errors! The build ___ fail.","is going to",["is","was","has"],"gt","Look at those errors","Evidence now that something will happen: be going to."],
+["We ___ the kickoff meeting with the client last Tuesday.","held",["have held","hold","are holding"],"pa","last Tuesday","A finished time like last Tuesday takes the past simple.","meet"],
+["The steering committee ___ every first Monday of the month.","meets",["met","is meeting","has met"],"ps","every first Monday","A regular schedule uses the present simple.","meet"],
+["We ___ the scope with the client yet.","haven't confirmed",["don't confirm","aren't confirming","won't confirm"],"pp","yet","Not ... yet uses haven't/hasn't + V3.","meet"],
+["The vendor ___ the timeline twice since the project started.","has changed",["changed","changes","is changing"],"pp","since the project started","Since + a past point, counting up to now: has + V3.","meet"],
+["Let me share my screen. I ___ you the latest dashboard.","will show",["showed","have shown","am show"],"wi","Let me share my screen","An offer or decision made now uses will.","meet"],
+["As you can see, sales ___ by 12% since January.","have grown",["grew","grow","are growing"],"pp","since January","Since + a start point up to now: have + V3.","meet"],
+["The team ___ on the new feature at the moment, so the demo is next week.","is working",["works","worked","has worked"],"pc","at the moment","At the moment means in progress now.","meet"],
+["Last sprint, we ___ 34 story points.","completed",["have completed","complete","are completing"],"pa","Last sprint","Last sprint is finished, so use V2.","meet"],
+["This sprint, we ___ 20 points so far.","have completed",["completed","complete","will complete"],"pp","so far","So far, inside a time that isn't over: have + V3.","meet"],
+["Thank you for your email. We ___ your request and will reply by Friday.","have received",["receive","are receiving","will receive"],"pp","Thank you for your email","The email has arrived and matters now: have + V3.","mail"],
+["We ___ the quotation to your procurement team yesterday.","sent",["have sent","send","are sending"],"pa","yesterday","Yesterday is finished: V2.","mail"],
+["I ___ you a revised proposal by the end of today.","will send",["sent","have sent","am sent"],"wi","by the end of today","A promise about the future uses will.","mail"],
+["We ___ forward to working with you.","look",["looked","have looked","will looked"],"ps","","This fixed email phrase uses the present simple: We look forward to...","mail"],
+["I'm sorry for the late reply. I ___ on leave last week.","was",["have been","am","will be"],"pa","last week","Last week is finished: was.","mail"],
+["We ___ the issue since this morning and will update you within an hour.","have been investigating",["investigate","investigated","will investigate"],"ppc","since this morning","Since + a start point and still going: have been + V-ing.","mail"],
+["We ___ your payment on 3 November.","received",["have received","receive","are receiving"],"pa","on 3 November","A specific past date uses V2.","mail"],
+["Our team ___ your feedback at the moment and will reply soon.","is reviewing",["reviews","reviewed","has reviewed"],"pc","at the moment","At the moment means in progress now.","mail"],
+["The CI pipeline ___ every time someone pushes to main.","runs",["ran","is running","has run"],"ps","every time","Something that always happens uses the present simple.","ops"],
+["The pods ___ right now because of a memory leak.","are crashing",["crash","crashed","have crashed"],"pc","right now","Right now means in progress: are + V-ing.","ops"],
+["We ___ to Cloud Run three months ago.","migrated",["have migrated","migrate","are migrating"],"pa","three months ago","Ago marks a finished time: V2.","ops"],
+["The SSL certificate ___ already. Please renew it today.","has expired",["expires","is expiring","will expire"],"pp","already","Already + a result now: has + V3.","ops"],
+["CPU usage ___ for the last 20 minutes.","has been rising",["rises","rose","will rise"],"ppc","for the last 20 minutes","For + a period up to now, still happening: has been + V-ing.","ops"],
+["Look at the error rate! The service ___ go down.","is going to",["goes","went","has"],"gt","Look at the error rate","Clear evidence now points to the future: be going to.","ops"],
+["A: Staging is down. B: Don't panic. I ___ roll back the release.","will",["am","did","have"],"wi","Don't panic","A quick decision while speaking uses will.","ops"],
+["The plan is approved. We ___ move to Kubernetes next quarter.","are going to",["were","have","did"],"gt","The plan is approved","An approved plan uses be going to.","ops"],
+["___ you check the logs before you restarted the server?","Did",["Have","Do","Are"],"pa","before you restarted","Past events in order use the past simple.","ops"],
+["The nightly job ___ at 2 a.m. and takes about 40 minutes.","starts",["started","is starting","has started"],"ps","nightly","A regular scheduled job uses the present simple.","ops"],
+["We ___ any incidents so far this month.","haven't had",["don't have","aren't having","won't have"],"pp","so far this month","So far in a month that isn't over: haven't + V3.","ops"],
+["The database team ___ the backup this week, so expect some slowness.","is testing",["tests","tested","will tested"],"pc","this week","A temporary activity around now: present continuous.","ops"]
+];
+const BUILD=[
+["We have already completed Phase 1",".","complete","pp"],
+["The client approved the budget last week",".","approves","pa"],
+["I am reviewing the pull request now",".","review","pc"],
+["The server restarts every Sunday night",".","restarted","ps"],
+["We have been testing the app for three days",".","tested","ppc"],
+["I will send the minutes after the meeting",".","sent","wi"],
+["We are going to launch the website in May",".","launched","gt"],
+["Did you join the kickoff meeting yesterday","?","Have","pa"],
+["She usually checks the logs in the morning",".","check","ps"],
+["Has the vendor sent the invoice yet","?","Did","pp"],
+["The team is fixing two bugs right now",".","fixes","pc"],
+["We deployed the hotfix two hours ago",".","have","pa"],
+["We look forward to working with you",".","looked","ps","mail"],
+["I will send you the revised proposal today",".","sent","wi","mail"],
+["We have been investigating the issue since this morning",".","investigated","ppc","mail"],
+["Did the client sign the contract yesterday","?","Has","pa","mail"],
+["We received your payment this morning",".","receive","pa","mail"],
+["Our team is reviewing your feedback now",".","reviewed","pc","mail"],
+["The pods are crashing because of a memory leak",".","crashed","pc","ops"],
+["We migrated the database to Cloud SQL last month",".","have","pa","ops"],
+["The certificate has already expired",".","expire","pp","ops"],
+["We are going to move to Kubernetes next quarter",".","moved","gt","ops"],
+["Have you checked the logs yet","?","Did","pp","ops"],
+["The nightly job starts at two in the morning",".","started","ps","ops"],
+["We completed thirty story points last sprint",".","complete","pa","meet"],
+["The steering committee meets every month",".","met","ps","meet"],
+["Sales have grown since January",".","grew","pp","meet"],
+["I will share my screen now",".","shared","wi","meet"]
+];
+const T0='ops meet meet ops meet ops meet meet ops ops ops mail mail meet ops meet meet mail meet mail ops mail ops ops meet ops ops meet meet ops meet ops'.split(' ');BANK.forEach((b,i)=>{if(!b[6])b[6]=T0[i]});
+const T1='meet mail ops ops ops meet meet meet ops mail ops ops'.split(' ');BUILD.forEach((b,i)=>{if(!b[4])b[4]=T1[i]});
+const TOPICS=[['all','All topics'],['meet','Meetings'],['mail','Emails'],['ops','DevOps']];
+const SIG={ps:["every day","usually","always","every Monday"],pc:["right now","at the moment","this week","Look!"],pa:["yesterday","last week","two days ago","in 2024"],pp:["already","yet","just","so far"],ppc:["for two hours","since Monday","all morning","How long...?"],wi:["OK, I'll...","I promise","Don't worry, I'll...","Maybe I'll..."],gt:["It's planned","next month (plan)","We've decided","Look at the clouds!"]};
+const REF=[
+{g:'Now',k:'ps',f:'V1 (+s for he, she, it)',s:'every day, usually, always',e:'The system runs a backup every night.'},
+{g:'Now',k:'pc',f:'am / is / are + V-ing',s:'now, at the moment, this week',e:'We are testing the new module this week.'},
+{g:'Finished past',k:'pa',f:'V2',s:'yesterday, last week, ago, in 2025',e:'We deployed the fix yesterday.'},
+{g:'Past connected to now',k:'pp',f:'have / has + V3',s:'already, yet, just, so far',e:'We have completed Phase 1.'},
+{g:'Past connected to now',k:'ppc',f:'have / has been + V-ing',s:'for, since, all morning',e:'We have been fixing this bug for two days.'},
+{g:'Future',k:'wi',f:'will + V1',s:'decisions on the spot, promises, offers',e:"I'll check and get back to you."},
+{g:'Future',k:'gt',f:'am / is / are going to + V1',s:'plans already made, clear evidence',e:'We are going to migrate the database next month.'}
+];
+const MODES=[
+{id:'quick',t:'Quick quiz',s:'Fill the blank with the right verb',tab:'Warm up',lv:1,n:10,f:'f1',x:0},
+{id:'detective',t:'Tense detective',s:'Name the tense in a sentence',tab:'Read',lv:1,n:10,f:'f2',x:30},
+{id:'match',t:'Signal match',s:'Pair signal words with their tense',tab:'Memory',lv:2,n:6,f:'f1',x:58},
+{id:'fix',t:'Fix it',s:"Correct a colleague's sentence",tab:'Edit',lv:2,n:10,f:'f2',x:8},
+{id:'builder',t:'Sentence builder',s:'Put the words in order',tab:'Write',lv:3,n:8,f:'f3',x:40},
+{id:'attack',t:'Time attack',s:'60 seconds, three lives',tab:'Rush',lv:3,n:0,f:'f1',x:66}
+];
+const MNAME=Object.fromEntries(MODES.map(m=>[m.id,m.t]));MNAME.daily='Daily practice';
+
+/* ---------- storage ---------- */
+const KEY='tensetime.v1';
+let ST={best:{},plays:{},answered:0,correct:0,daily:{},bestStreak:0};
+try{const r=localStorage.getItem(KEY);if(r)ST=Object.assign(ST,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+
+/* ---------- utils ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+let R=Math.random;
+const shuf=(a,r)=>{r=r||R;a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n,r)=>shuf(a,r).slice(0,n);
+function streak(){let d=new Date(),n=0;if(!ST.daily[dkey(d)])d.setDate(d.getDate()-1);while(ST.daily[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+
+/* ---------- mascots ---------- */
+const K='#1C2541',FUR='#A07C5B',PT='#C9A684',MASK='#F1E3CF',PK='#F2A0A8',TIE='#2F5BEA';
+const SK=w=>'stroke="'+K+'" stroke-width="'+(w||3)+'" stroke-linecap="round" stroke-linejoin="round"';
+const arm=(d,w)=>'<path d="'+d+'" fill="none" stroke="'+K+'" stroke-width="'+(w+5)+'" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="'+FUR+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+function eye(x,y,m){if(m===1)return '<path d="M'+(x-5)+' '+(y+1.5)+' Q'+x+' '+(y-5)+' '+(x+5)+' '+(y+1.5)+'" fill="none" '+SK(3)+'/>';const dx=m===3?1.5:0,dy=m===3?-1.5:0;return '<circle cx="'+(x+dx)+'" cy="'+(y+dy)+'" r="5.2" fill="'+K+'"/><circle cx="'+(x+dx+1.8)+'" cy="'+(y+dy-2)+'" r="1.9" fill="#fff"/><circle cx="'+(x+dx-1.7)+'" cy="'+(y+dy+2)+'" r="0.9" fill="#fff"/>'}
+function face(cx,cy,ex,er,m,gl){
+const mo=m===1?'<path d="M'+(cx-6)+' '+(cy+16)+' Q'+cx+' '+(cy+26)+' '+(cx+6)+' '+(cy+16)+' Z" fill="'+K+'"/>':m===2?'<path d="M'+(cx-5)+' '+(cy+21)+' Q'+cx+' '+(cy+16)+' '+(cx+5)+' '+(cy+21)+'" fill="none" stroke="'+K+'" stroke-width="2.5" stroke-linecap="round"/>':m===3?'<path d="M'+(cx-3)+' '+(cy+19)+' L'+(cx+6)+' '+(cy+18)+'" fill="none" stroke="'+K+'" stroke-width="2.5" stroke-linecap="round"/>':'<path d="M'+(cx-5)+' '+(cy+16)+' Q'+cx+' '+(cy+21)+' '+(cx+5)+' '+(cy+16)+'" fill="none" stroke="'+K+'" stroke-width="2.5" stroke-linecap="round"/>';
+const fx=m===1?'<path d="M104 30 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" fill="#FFC94D"/>':m===2?'<path d="M'+(cx+ex+er+4)+' '+(cy-16)+' q5 9 0 13 q-5 -4 0 -13 Z" fill="#8EC5FF"/>':m===3?'<circle cx="101" cy="'+(cy-22)+'" r="3" fill="'+K+'"/><circle cx="109" cy="'+(cy-33)+'" r="4.5" fill="'+K+'"/>':'';
+const brow=m===2?'<path d="M'+(cx-ex-6)+' '+(cy-er-4)+' L'+(cx-ex+4)+' '+(cy-er-1)+' M'+(cx+ex+6)+' '+(cy-er-4)+' L'+(cx+ex-4)+' '+(cy-er-1)+'" '+SK(2.4)+'/>':'';
+const g=gl?'<circle cx="'+(cx-ex)+'" cy="'+cy+'" r="'+er+'" fill="none" '+SK(2.5)+'/><circle cx="'+(cx+ex)+'" cy="'+cy+'" r="'+er+'" fill="none" '+SK(2.5)+'/><path d="M'+(cx-ex+er)+' '+cy+' L'+(cx+ex-er)+' '+cy+'" '+SK(2.5)+'/>':'';
+return '<ellipse cx="'+(cx-ex)+'" cy="'+cy+'" rx="'+(er-1.5)+'" ry="'+(er-4)+'" fill="'+PT+'" transform="rotate(-15 '+(cx-ex)+' '+cy+')"/><ellipse cx="'+(cx+ex)+'" cy="'+cy+'" rx="'+(er-1.5)+'" ry="'+(er-4)+'" fill="'+PT+'" transform="rotate(15 '+(cx+ex)+' '+cy+')"/>'+eye(cx-ex,cy,m)+eye(cx+ex,cy,m)+g+brow+'<ellipse cx="'+cx+'" cy="'+(cy+11)+'" rx="4.2" ry="2.9" fill="'+K+'"/>'+mo+'<ellipse cx="'+(cx-ex-9)+'" cy="'+(cy+15)+'" rx="3.8" ry="2.6" fill="'+PK+'"/><ellipse cx="'+(cx+ex+9)+'" cy="'+(cy+15)+'" rx="3.8" ry="2.6" fill="'+PK+'"/>'+fx}
+function hugoSVG(m){return '<path d="M6 16 Q60 8 114 18" fill="none" stroke="#5C7A3A" stroke-width="6" stroke-linecap="round"/><ellipse cx="18" cy="10" rx="8" ry="4" fill="#7FA35A" transform="rotate(-20 18 10)"/><ellipse cx="100" cy="10" rx="8" ry="4" fill="#7FA35A" transform="rotate(20 100 10)"/>'+
+(m===1?arm('M40 66 L40 18',6)+arm('M80 66 Q100 54 96 36',6)+'<path d="M92 32 L93 26 M96 31 L98 25 M100 33 L103 28" '+SK(2.5)+'/>':arm('M42 66 L40 18',6)+arm('M78 66 L80 18',6)+'<path d="M75 16 Q80 8 85 16" fill="none" '+SK(2.5)+'/>')+'<path d="M35 16 Q40 8 45 16" fill="none" '+SK(2.5)+'/>'+
+'<ellipse cx="60" cy="97" rx="24" ry="21" fill="'+FUR+'" '+SK()+'/><path d="M50 77 L60 86 L70 77 Z" fill="#fff" '+SK(2.2)+'/><path d="M56 84 L64 84 L62 89 L66 102 L60 108 L54 102 L58 89 Z" fill="'+TIE+'" '+SK(2.2)+'/>'+
+'<ellipse cx="60" cy="58" rx="28" ry="23" fill="'+FUR+'" '+SK()+'/><path d="M53 36 Q56 30 59 36 Q62 30 65 36" fill="none" '+SK(2.4)+'/><ellipse cx="60" cy="61" rx="22" ry="17" fill="'+MASK+'"/>'+face(60,57,11,9,m,false)}
+function dexSVG(m){return '<path d="M30 114 C26 90 40 78 60 78 C80 78 94 90 90 114 Z" fill="'+FUR+'" '+SK()+'/><path d="M48 79 L60 91 L72 79 Z" fill="#fff" '+SK(2.5)+'/><path d="M56 88 L64 88 L62 93 L65 102 L60 106 L55 102 L58 93 Z" fill="'+TIE+'" '+SK(2.2)+'/>'+
+'<rect x="36" y="98" width="48" height="22" rx="3" fill="#C9D4E5" '+SK(2.5)+'/><circle cx="60" cy="109" r="3" fill="'+K+'"/>'+arm('M36 104 Q28 102 32 94',5)+arm('M84 104 Q92 102 88 94',5)+
+'<ellipse cx="60" cy="50" rx="36" ry="31" fill="'+FUR+'" '+SK()+'/><path d="M50 20 Q54 12 58 20 Q62 12 66 20 Q70 14 72 22" fill="none" '+SK(2.5)+'/><ellipse cx="60" cy="54" rx="28" ry="22" fill="'+MASK+'"/>'+face(60,51,14,11,m,true)}
+const hugo=(m,s,c)=>'<svg class="'+(c||'')+'" width="'+s+'" height="'+s+'" viewBox="0 0 120 124" role="img" aria-label="Hugo the sloth">'+hugoSVG(m)+'</svg>';
+const dex=(m,s,c)=>'<svg class="'+(c||'')+'" width="'+s+'" height="'+s+'" viewBox="0 0 120 124" role="img" aria-label="Dex the sloth">'+dexSVG(m)+'</svg>';
+
+/* ---------- question makers ---------- */
+function hlSig(s,sig){if(!sig)return esc(s);const i=s.indexOf(sig);if(i<0)return esc(s);return esc(s.slice(0,i))+'<span class="hl">'+esc(sig)+'</span>'+esc(s.slice(i+sig.length))}
+function withSlot(s,sig,slot,hl){const [a,b]=s.split('___');const p=hl?hlSig:(x=>esc(x));return p(a,sig)+slot+p(b,sig)}
+function qQuick(b,r,hl){const [s,a,w,t,sig,why]=b;return{type:'mc',src:b,html:withSlot(s,sig,'<span class="blank" data-slot></span>',hl!==false),prompt:'Choose the verb that fits.',hint:hl===false?'Go fast. Trust the signal words.':'Look at the highlighted words.',opts:shuf([a,...w],r),ans:a,tense:t,why,fillSlot:true}}
+function qDetective(b,r){const [s,a,w,t,sig,why]=b;const others=pick(TK.filter(x=>x!==t),3,r);return{type:'mc',src:b,html:withSlot(s,sig,'<span class="fill">'+esc(a)+'</span>',false),prompt:'Which tense is the underlined verb?',hint:'Find the signal word first.',opts:shuf([t,...others],r).map(k=>TN[k]),ans:TN[t],tense:t,why}}
+function qFix(b,r){const [s,a,w,t,sig,why]=b;const wrong=w[Math.floor(r()*w.length)];const rest=pick(w.filter(x=>x!==wrong),2,r);return{type:'mc',src:b,html:withSlot(s,sig,'<span class="flag" data-slot>'+esc(wrong)+'</span>',false),prompt:'Replace the red words with the correct form.',hint:"Something's off. Check the time words.",opts:shuf([a,...rest],r),ans:a,tense:t,why,fixSlot:true}}
+function qBuild(b,r){const [s,p,x,t]=b;const words=s.split(' ');return{type:'build',src:b,answer:words,punct:p,chips:shuf([...words,x],r),tense:t,prompt:'Build a '+TN[t].toLowerCase()+' sentence. One word doesn\'t belong.',hint:'Start with the subject.',why:'Correct order: '+s+p}}
+
+/* ---------- state ---------- */
+let G=null,timer=null,lastStamp=null;
+const app=$('#app');
+function view(h,keep){clearInterval(timer);timer=null;app.innerHTML=h;if(!keep)window.scrollTo(0,0)}
+
+/* ---------- home ---------- */
+function greet(){const h=new Date().getHours();return h<12?'Morning':h<18?'Afternoon':'Evening'}
+function home(){
+const today=new Date(),tk=dkey(today),done=!!ST.daily[tk],sk=streak();
+const mon=new Date(today);mon.setDate(today.getDate()-((today.getDay()+6)%7));
+let rows='';const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const k=dkey(d),ts=ST.daily[k],isT=k===tk,fut=d>today&&!isT;
+let cell='';if(ts){const t=new Date(ts);const rot=[-3,2,-1,3,-2,1,-4][i];cell='<span class="stamp'+(lastStamp===k?' thump':'')+'" style="transform:rotate('+rot+'deg)">IN '+pad(t.getHours())+':'+pad(t.getMinutes())+'</span>'}
+else if(isT)cell='<button class="clockin" data-act="daily"><span>Clock in</span><span>5 questions</span></button>';
+else if(!fut)cell='<span class="miss">No stamp</span>';
+rows+='<div class="tcr'+(isT?' today':'')+(fut?' later':'')+'"><span class="d">'+DN[i]+'</span>'+cell+'</div>'}
+lastStamp=null;
+const say=done?(sk>1?'Clocked in. That\'s '+sk+' days in a row.':'Clocked in for today. See you tomorrow.'):(sk>0?greet()+'! Keep your '+sk+'-day streak going.':greet()+'! Clock in for today?');
+const folders=MODES.map(m=>{const b=ST.best[m.id];const bt=b==null?'':m.id==='match'?'Best: '+b+' moves':m.id==='attack'?'Best: '+b+' correct':'Best: '+b+'/'+m.n;
+return '<button class="fold '+m.f+'" data-act="play" data-m="'+m.id+'"><span class="tab" style="left:'+m.x+'%">'+m.tab+'</span><div><div class="t">'+m.t+'</div><div class="s">'+m.s+'</div>'+(bt?'<div class="best">'+bt+'</div>':'')+'</div><span class="lvl" aria-label="Level '+m.lv+' of 3">'+[1,2,3].map(i=>'<i class="'+(i>m.lv?'o':'')+'"></i>').join('')+'</span></button>'}).join('');
+view('<h1 class="sr">Tense time</h1><header class="hd"><div class="logo">Tense time<small>English for the workday</small></div>'+hugo(done?1:0,120,'hugo')+'</header>'+
+'<div class="bubble hugo-say" style="align-self:flex-end;border-radius:14px 3px 14px 14px">'+esc(say)+'</div>'+
+'<section class="tc paper" aria-label="Daily practice time card"><div class="tch"><b>Time card</b><span class="muted" style="font-size:14px">'+(sk?sk+(sk>1?' days':' day')+' in a row':'Start a streak today')+'</span></div>'+rows+'</section>'+
+(done?'<button class="btn btn-line" data-act="daily">Practice today\'s set again</button>':'')+
+'<div class="topics" role="radiogroup" aria-label="Question topic">'+TOPICS.map(([k,l])=>'<button role="radio" aria-checked="'+((ST.topic||'all')===k)+'" class="tp'+((ST.topic||'all')===k?' on':'')+'" data-act="topic" data-t="'+k+'">'+l+'</button>').join('')+'</div><nav class="drawer" aria-label="Game modes">'+folders+'</nav>'+
+'<div class="dexnote">'+dex(0,84)+'<button class="note" data-act="ref"><b>Forgot a rule?</b>Ask Dex for the cheat sheet.</button></div>'+
+'<button class="statlink" data-act="stats">See my stats</button>')}
+
+/* ---------- game runner ---------- */
+function start(mode){
+R=Math.random;const tp=ST.topic||'all';const BK=tp==='all'?BANK:BANK.filter(b=>b[6]===tp),BD=tp==='all'?BUILD:BUILD.filter(b=>b[4]===tp);
+if(mode==='match')return startMatch();
+let qs=[];
+if(mode==='quick')qs=pick(BK,10).map(b=>qQuick(b,R));
+if(mode==='detective')qs=pick(BK,10).map(b=>qDetective(b,R));
+if(mode==='fix')qs=pick(BK,10).map(b=>qFix(b,R));
+if(mode==='builder')qs=pick(BD,8).map(b=>qBuild(b,R));
+if(mode==='daily'){const r=rng(hash(dkey(new Date())));const b=pick(BANK,4,r);qs=[qQuick(b[0],r),qQuick(b[1],r),qDetective(b[2],r),qFix(b[3],r),qBuild(pick(BUILD,1,r)[0],r)];R=Math.random}
+if(mode==='attack'){qs=[];G={mode,qs,pool:BK,i:0,score:0,run:0,bestRun:0,lives:3,end:Date.now()+60000,missed:[]};return nextAttack()}
+G={mode,qs,i:0,score:0,run:0,bestRun:0,missed:[]};ask()}
+function topbar(){const n=G.qs.length;return '<div class="bar"><button class="x" data-act="home" aria-label="Quit to home">×</button><div class="prog"><div style="width:'+Math.round(G.i/n*100)+'%"></div></div></div><div class="meta"><span>'+esc(MNAME[G.mode])+' · '+(G.i+1)+' of '+n+(G.mode!=='daily'&&ST.topic&&ST.topic!=='all'?' · '+esc(Object.fromEntries(TOPICS)[ST.topic]):'')+'</span><span>'+(G.run>1?G.run+' right in a row':'')+'</span></div>'}
+function ask(){const q=G.qs[G.i];G.locked=false;
+if(q.type==='build'){G.placed=[];G.kept=false;return renderBuild()}
+view(topbar()+'<div class="coach">'+dex(3,72)+'<div class="bubble">'+esc(q.hint)+'</div></div><div class="card"><div class="typed" id="sent">'+q.html+'</div></div><p class="prompt">'+esc(q.prompt)+'</p><div class="opts" id="opts">'+q.opts.map((o,i)=>'<button class="op" data-act="ans" data-i="'+i+'"><b>'+'ABCD'[i]+'</b><span>'+esc(o)+'</span></button>').join('')+'</div><div id="after"></div>')}
+function answer(i){if(G.locked)return;G.locked=true;const q=G.qs[G.i],o=q.opts[i],ok=o===q.ans;
+record(ok,q);
+document.querySelectorAll('.op').forEach((b,j)=>{const v=q.opts[j];if(v===q.ans)b.classList.add('ok');else if(j===i)b.classList.add('no');else b.classList.add('dim');b.disabled=true});
+const sl=document.querySelector('[data-slot]');if(sl){sl.className='fill';sl.textContent=q.ans}
+const c=document.querySelector('.coach');c.innerHTML=dex(ok?1:2,72)+'<div class="bubble">'+(ok?pickLine(['Nice one.','Spot on.','Exactly right.','You got it.']):'Not quite. Here\'s why.')+'</div>';
+$('#after').innerHTML='<div class="why"><b>'+esc(TN[q.tense])+'</b>'+esc(q.why)+'</div><button class="btn btn-ink" data-act="next" style="margin-top:12px;width:100%">'+(G.i===G.qs.length-1?'See results':'Next question')+'</button>';
+$('#after').querySelector('button').focus({preventScroll:true});$('#after').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function record(ok,q){ST.answered++;if(ok){ST.correct++;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else{G.run=0;G.missed.push(q)}save()}
+const pickLine=a=>a[Math.floor(Math.random()*a.length)];
+function next(){G.i++;if(G.i>=G.qs.length)return results();ask()}
+
+/* builder */
+function renderBuild(){const q=G.qs[G.i];
+const slots=G.placed.length?G.placed.map((ci,pi)=>'<button class="chip on" data-act="unplace" data-p="'+pi+'">'+esc(q.chips[ci])+'</button>').join(''):'<span class="muted" style="font-family:Gabarito;font-size:15px;padding-top:10px">Tap words below to build the sentence.</span>';
+view(topbar()+'<div class="coach">'+dex(3,72)+'<div class="bubble">'+esc(q.prompt)+'</div></div><div class="card"><div class="slots" id="slots">'+slots+'</div></div><div class="chips">'+q.chips.map((w,ci)=>'<button class="chip'+(G.placed.includes(ci)?' used':'')+'" data-act="place" data-c="'+ci+'"'+(G.placed.includes(ci)?' tabindex="-1" aria-hidden="true"':'')+'>'+esc(w)+'</button>').join('')+'</div><p class="err" id="err" role="alert"></p><div class="row2"><button class="btn btn-line" data-act="clear">Clear</button><button class="btn btn-ink" data-act="check">Check</button></div><div id="after"></div>',G.kept);G.kept=true}
+function checkBuild(){const q=G.qs[G.i];if(G.locked)return;
+if(G.placed.length<q.answer.length){$('#err').textContent=G.placed.length?'Keep going. The sentence needs '+q.answer.length+' words.':'Place the words first.';return}
+G.locked=true;const got=G.placed.map(ci=>q.chips[ci]);const ok=got.join(' ')===q.answer.join(' ');record(ok,q);
+$('#slots').innerHTML='<div class="typed" style="font-size:18px;line-height:28px">'+(ok?'':'<span class="bad">'+esc(got.join(' '))+'</span><br>')+'<span class="fill">'+esc(q.answer.join(' ')+q.punct)+'</span></div>';
+document.querySelectorAll('.chips button,.row2 button').forEach(b=>b.disabled=true);document.querySelector('.row2').style.display='none';document.querySelector('.chips').style.display='none';
+document.querySelector('.coach').innerHTML=dex(ok?1:2,72)+'<div class="bubble">'+(ok?pickLine(['Perfect order.','Clean sentence.','Well built.']):'Close. Compare it with mine.')+'</div>';
+$('#after').innerHTML='<div class="why"><b>'+esc(TN[q.tense])+'</b>'+esc(q.why)+'</div><button class="btn btn-ink" data-act="next" style="margin-top:12px;width:100%">'+(G.i===G.qs.length-1?'See results':'Next question')+'</button>'}
+
+/* time attack */
+function nextAttack(){const r=Math.random();const P=G.pool||BANK;const b=P[Math.floor(Math.random()*P.length)];const q=r<.6?qQuick(b,R,false):r<.8?qDetective(b,R):qFix(b,R);G.cur=q;G.locked=false;
+view('<div class="bar"><button class="x" data-act="home" aria-label="Quit to home">×</button><div class="prog"><div id="tbar" style="width:100%"></div></div><span class="clockbig" id="clk">0:60</span></div><div class="meta"><span>Time attack · '+G.score+' correct</span><span class="lives" aria-label="'+G.lives+' lives left">'+'♥'.repeat(G.lives)+'<span style="opacity:.25">'+'♥'.repeat(3-G.lives)+'</span></span></div><div class="card"><div class="typed">'+q.html+'</div></div><p class="prompt">'+esc(q.prompt)+'</p><div class="opts">'+q.opts.map((o,i)=>'<button class="op" data-act="tans" data-i="'+i+'"><b>'+'ABCD'[i]+'</b><span>'+esc(o)+'</span></button>').join('')+'</div>');
+tick();timer=setInterval(tick,200)}
+function tick(){const left=Math.max(0,G.end-Date.now());const s=Math.ceil(left/1000);const c=$('#clk');if(c)c.textContent='0:'+pad(s);const b=$('#tbar');if(b)b.style.width=(left/600)+'%';if(left<=0){clearInterval(timer);results()}}
+function tanswer(i){if(G.locked)return;G.locked=true;const q=G.cur,ok=q.opts[i]===q.ans;
+ST.answered++;if(ok){ST.correct++;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else{G.run=0;G.lives--;G.missed.push(q)}save();
+document.querySelectorAll('.op').forEach((b,j)=>{if(q.opts[j]===q.ans)b.classList.add('ok');else if(j===i)b.classList.add('no')});
+setTimeout(()=>{if(!G||G.mode!=='attack')return;if(G.lives<=0||Date.now()>=G.end)return results();clearInterval(timer);nextAttack()},ok?380:900)}
+
+/* signal match */
+function startMatch(){const tenses=pick(TK,6);const cards=[];tenses.forEach((t,i)=>{cards.push({p:i,txt:SIG[t][Math.floor(Math.random()*4)],sig:true,t});cards.push({p:i,txt:TN[t],sig:false,t})});
+G={mode:'match',cards:shuf(cards),open:[],done:new Set(),moves:0,t0:Date.now(),busy:false};renderMatch()}
+function renderMatch(note){const left=6-G.done.size/2;
+view('<div class="bar"><button class="x" data-act="home" aria-label="Quit to home">×</button><div class="prog"><div style="width:'+Math.round((6-left)/6*100)+'%"></div></div></div><div class="meta"><span>Signal match · '+G.moves+(G.moves===1?' move':' moves')+'</span><span>'+left+' pairs left</span></div><div class="coach">'+dex(note==='ok'?1:note==='no'?2:3,72)+'<div class="bubble">'+(note==='ok'?'A match. Keep going.':note==='no'?'Not a pair. Remember where they are.':'Flip two cards. Match each signal word with its tense.')+'</div></div><div class="board">'+G.cards.map((c,i)=>{const up=G.open.includes(i)||G.done.has(i);return '<button class="mc '+(G.done.has(i)?'face done'+(c.sig?' sig':''):up?'face'+(c.sig?' sig':''):'back')+'" data-act="flip" data-i="'+i+'" aria-label="'+(up?esc(c.txt):'Hidden card')+'"'+(G.done.has(i)?' disabled':'')+'>'+(up?esc(c.txt):'')+'</button>'}).join('')+'</div>')}
+function flip(i){if(G.busy||G.open.includes(i)||G.done.has(i))return;G.open.push(i);
+if(G.open.length<2)return renderMatch();
+G.moves++;const [a,b]=G.open.map(j=>G.cards[j]);
+if(a.p===b.p&&a.sig!==b.sig){G.open.forEach(j=>G.done.add(j));G.open=[];if(G.done.size===12)return setTimeout(results,500);return renderMatch('ok')}
+G.busy=true;renderMatch('no');setTimeout(()=>{G.open=[];G.busy=false;renderMatch()},950)}
+
+/* ---------- results ---------- */
+function results(){clearInterval(timer);if(!G||G.over)return;G.over=true;const m=G.mode;ST.plays[m]=(ST.plays[m]||0)+1;let big,sub,pct,isBest=false;
+if(m==='match'){const secs=Math.round((Date.now()-G.t0)/1000);big=G.moves+'<small> moves</small>';sub='6 pairs in '+secs+' seconds';pct=G.moves<=8?1:G.moves<=11?.75:.5;if(ST.best.match==null||G.moves<ST.best.match){ST.best.match=G.moves;isBest=true}}
+else if(m==='attack'){big=G.score+'<small> correct</small>';sub='Best run: '+G.bestRun+' in a row';pct=G.score>=12?1:G.score>=7?.75:.4;if(ST.best.attack==null||G.score>ST.best.attack){ST.best.attack=G.score;isBest=true}}
+else{const n=G.qs.length;big=G.score+'<small>/'+n+'</small>';pct=G.score/n;sub=G.bestRun>1?'Best run: '+G.bestRun+' in a row':'';if(m!=='daily'&&(ST.best[m]==null||G.score>ST.best[m])){ST.best[m]=G.score;isBest=true}}
+let stamped=false;if(m==='daily'){const k=dkey(new Date());if(!ST.daily[k]){ST.daily[k]=Date.now();stamped=true;lastStamp=k}ST.bestStreak=Math.max(ST.bestStreak||0,streak())}
+save();
+const mood=pct>=.7?1:pct>=.4?0:2;
+const line=m==='daily'?(stamped?'Stamped. '+(streak()>1?streak()+' days in a row.':'Day one of your streak.'):'Extra practice done. Your stamp is already in.'):pct>=.9?'Excellent. You\'re ready for the meeting.':pct>=.7?'Great work. Check the ones you missed.':pct>=.4?'Good effort. One more round?':'Every expert starts here. Try again slowly.';
+const missed=(G.missed||[]).slice(0,6).map(q=>q.type==='build'?'<div class="mi paper"><div class="typed">'+esc(q.answer.join(' ')+q.punct)+'</div><div class="muted">'+esc(TN[q.tense])+'</div></div>':'<div class="mi paper"><div class="typed">'+esc(q.src[0].replace('___',q.src[1]))+'</div><div class="muted">'+esc(TN[q.tense])+'</div></div>').join('');
+view('<div class="bar"><button class="x" data-act="home" aria-label="Back to home">×</button><span class="muted">'+esc(MNAME[m])+'</span></div><section class="res">'+hugo(mood,150)+'<div class="score">'+big+'</div>'+(sub?'<div class="muted">'+esc(sub)+'</div>':'')+(isBest?'<span class="stamp" style="transform:rotate(-4deg);margin-top:6px">NEW BEST</span>':'')+'<div class="bubble" style="margin-top:10px">'+esc(line)+'</div></section>'+
+(missed?'<p class="grp">Review the ones you missed</p><div class="missed">'+missed+'</div>':'')+
+'<div class="row2"><button class="btn btn-line" data-act="home">Home</button><button class="btn btn-ink" data-act="play" data-m="'+m+'">'+(m==='daily'?'Practice again':'Play again')+'</button></div>')}
+
+/* ---------- reference & stats ---------- */
+function ref(){let g='',h='';REF.forEach(r=>{if(r.g!==g){g=r.g;h+='<p class="grp">'+esc(g)+'</p>'}h+='<div class="rc paper"><h3>'+esc(TN[r.k])+'</h3><div class="f">'+esc(r.f)+'</div><div class="sg">Signal words: '+esc(r.s)+'</div><div class="ex">'+esc(r.e)+'</div></div>'});
+view('<div class="bar"><button class="x" data-act="home" aria-label="Back to home">×</button><span class="h1">Cheat sheet</span></div><div class="coach">'+dex(0,72)+'<div class="bubble">Find the signal word, then pick the tense. That\'s the whole trick.</div></div><div class="ref">'+h+'</div><div class="paper rc" style="margin-top:4px"><h3>Status update formula</h3><div class="sg">Done, doing, will do</div><div class="ex">We have finished UAT. We are fixing two minor bugs, and we will deliver the final version next Monday.</div></div><button class="btn btn-ink" data-act="home">Back to home</button>')}
+function stats(){const acc=ST.answered?Math.round(ST.correct/ST.answered*100):0;const days=Object.keys(ST.daily).length;
+view('<div class="bar"><button class="x" data-act="home" aria-label="Back to home">×</button><span class="h1">My stats</span></div><div class="st"><div class="sbox paper"><div class="v">'+streak()+'</div><div class="k">Day streak</div></div><div class="sbox paper"><div class="v">'+Math.max(ST.bestStreak||0,streak())+'</div><div class="k">Longest streak</div></div><div class="sbox paper"><div class="v">'+days+'</div><div class="k">Days clocked in</div></div><div class="sbox paper"><div class="v">'+acc+'%</div><div class="k">Accuracy, '+ST.answered+' answers</div></div></div><p class="grp">Best by game</p><div class="slist paper">'+
+MODES.map(m=>{const b=ST.best[m.id];return '<div class="r"><span>'+m.t+'</span><span class="muted">'+(b==null?'Not played':m.id==='match'?b+' moves':m.id==='attack'?b+' correct':b+'/'+m.n)+'</span></div>'}).join('')+'</div><p class="muted" style="font-size:14px;line-height:1.5">Your progress is saved in this browser only. Clearing site data resets it.</p><button class="btn btn-line" data-act="home">Back to home</button>')}
+
+/* ---------- events ---------- */
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
+if(a==='home'){G=null;home()}
+else if(a==='play')start(b.dataset.m);
+else if(a==='daily')start('daily');
+else if(a==='ans')answer(+b.dataset.i);
+else if(a==='tans')tanswer(+b.dataset.i);
+else if(a==='next')next();
+else if(a==='place'){if(G.locked)return;G.placed.push(+b.dataset.c);renderBuild()}
+else if(a==='unplace'){if(G.locked)return;G.placed.splice(+b.dataset.p,1);renderBuild()}
+else if(a==='clear'){G.placed=[];renderBuild()}
+else if(a==='check')checkBuild();
+else if(a==='flip')flip(+b.dataset.i);
+else if(a==='topic'){ST.topic=b.dataset.t;save();home();const t=document.querySelector('.topics');if(t)t.scrollIntoView({block:'center'})}
+else if(a==='ref')ref();
+else if(a==='stats')stats()});
+home();
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+})();
+</script>
+</body>
+</html>
