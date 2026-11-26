@@ -60,6 +60,12 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outlin
 .fold .s{font-size:14px;color:var(--mink2);margin-top:2px}
 .fold .best{font-size:13px;color:var(--mink2);margin-top:4px}
 .lvl{display:flex;gap:4px;flex-shrink:0}
+.fr{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;margin:-6px -4px -8px 0}
+.fart{display:block}
+.howto{display:flex;flex-direction:column;gap:12px}
+.steps{margin:0;padding-left:22px;font-size:17px;line-height:1.5;display:flex;flex-direction:column;gap:6px}
+.exa{font-weight:700;margin-top:6px;font-size:16px}
+.fcount{position:absolute;top:-4px;right:-4px;background:var(--paper);font-size:12px;padding:0 5px}
 .lvl i{width:8px;height:8px;border-radius:50%;background:var(--mink);display:block}
 .lvl i.o{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mink)}
 .dexnote{display:flex;align-items:flex-end;gap:4px}
@@ -394,6 +400,50 @@ function dexSVG(m){return '<path d="M30 114 C26 90 40 78 60 78 C80 78 94 90 90 1
 const hugo=(m,s,c)=>'<svg class="'+(c||'')+'" width="'+s+'" height="'+s+'" viewBox="0 0 120 124" role="img" aria-label="Hugo the sloth">'+hugoSVG(m)+'</svg>';
 const dex=(m,s,c)=>'<svg class="'+(c||'')+'" width="'+s+'" height="'+s+'" viewBox="0 0 120 124" role="img" aria-label="Dex the sloth">'+dexSVG(m)+'</svg>';
 
+/* ---------- mode illustrations (folder art) ---------- */
+const SY='#FFE45C',SO='#FF8A3D',SR='#D7263D',SP='#FBFAF5';
+function seye(x,y,m){if(m===1)return '<path d="M'+(x-5)+' '+(y+1.5)+' Q'+x+' '+(y-5)+' '+(x+5)+' '+(y+1.5)+'" fill="none" '+SK(3)+'/>';const dx=m===3?1.5:0,dy=m===3?-1.5:0;return '<circle cx="'+(x+dx)+'" cy="'+(y+dy)+'" r="5.2" fill="'+K+'"/><circle cx="'+(x+dx+1.8)+'" cy="'+(y+dy-2)+'" r="1.9" fill="#fff"/>'}
+function sface(cx,cy,ex,er,m,gl){const mo=m===1?'<path d="M'+(cx-6)+' '+(cy+16)+' Q'+cx+' '+(cy+26)+' '+(cx+6)+' '+(cy+16)+' Z" fill="'+K+'"/>':m===3?'<path d="M'+(cx-3)+' '+(cy+19)+' L'+(cx+6)+' '+(cy+18)+'" fill="none" stroke="'+K+'" stroke-width="2.5" stroke-linecap="round"/>':'<path d="M'+(cx-5)+' '+(cy+16)+' Q'+cx+' '+(cy+21)+' '+(cx+5)+' '+(cy+16)+'" fill="none" stroke="'+K+'" stroke-width="2.5" stroke-linecap="round"/>';
+const g=gl?'<circle cx="'+(cx-ex)+'" cy="'+cy+'" r="'+er+'" fill="none" '+SK(2.5)+'/><circle cx="'+(cx+ex)+'" cy="'+cy+'" r="'+er+'" fill="none" '+SK(2.5)+'/><path d="M'+(cx-ex+er)+' '+cy+' L'+(cx+ex-er)+' '+cy+'" '+SK(2.5)+'/>':'';
+return '<ellipse cx="'+(cx-ex)+'" cy="'+cy+'" rx="'+(er-1.5)+'" ry="'+(er-4)+'" fill="'+PT+'" transform="rotate(-15 '+(cx-ex)+' '+cy+')"/><ellipse cx="'+(cx+ex)+'" cy="'+cy+'" rx="'+(er-1.5)+'" ry="'+(er-4)+'" fill="'+PT+'" transform="rotate(15 '+(cx+ex)+' '+cy+')"/>'+seye(cx-ex,cy,m)+seye(cx+ex,cy,m)+g+'<ellipse cx="'+cx+'" cy="'+(cy+11)+'" rx="4.2" ry="2.9" fill="'+K+'"/>'+mo+'<ellipse cx="'+(cx-ex-9)+'" cy="'+(cy+15)+'" rx="3.8" ry="2.6" fill="'+PK+'"/><ellipse cx="'+(cx+ex+9)+'" cy="'+(cy+15)+'" rx="3.8" ry="2.6" fill="'+PK+'"/>'}
+function sbody(x){return '<path d="M'+(x-30)+' 120 C'+(x-34)+' 96 '+(x-20)+' 84 '+x+' 84 C'+(x+20)+' 84 '+(x+34)+' 96 '+(x+30)+' 120 Z" fill="'+FUR+'" '+SK()+'/><path d="M'+(x-12)+' 85 L'+x+' 96 L'+(x+12)+' 85 Z" fill="#fff" '+SK(2.3)+'/><path d="M'+(x-4)+' 93 L'+(x+4)+' 93 L'+(x+2)+' 98 L'+(x+5)+' 110 L'+x+' 115 L'+(x-5)+' 110 L'+(x-2)+' 98 Z" fill="'+TIE+'" '+SK(2)+'/>'}
+const sdex=m=>sbody(58)+'<ellipse cx="58" cy="54" rx="34" ry="30" fill="'+FUR+'" '+SK()+'/><path d="M48 25 Q52 17 56 25 Q60 17 64 25 Q68 19 70 27" fill="none" '+SK(2.5)+'/><ellipse cx="58" cy="58" rx="27" ry="21" fill="'+MASK+'"/>'+sface(58,55,13,10.5,m,true);
+const shugo=m=>sbody(58)+'<ellipse cx="58" cy="56" rx="32" ry="27" fill="'+FUR+'" '+SK()+'/><path d="M51 31 Q54 24 57 31 Q60 24 63 31" fill="none" '+SK(2.4)+'/><ellipse cx="58" cy="60" rx="25" ry="19" fill="'+MASK+'"/>'+sface(58,56,12,9.5,m,false);
+const sstar='<path d="M150 14 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" fill="#FFC94D"/>';
+const sthink='<circle cx="98" cy="22" r="3" fill="'+K+'"/><circle cx="106" cy="12" r="4.5" fill="'+K+'"/>';
+const SCENE={
+review:()=>sdex(0)+arm('M84 102 Q98 96 104 90',6)+'<path d="M100 66 L118 66 L122 72 L152 72 L152 112 L100 112 Z" fill="#EECF78" '+SK(2.5)+'/><rect x="132" y="84" width="16" height="11" rx="2" fill="none" stroke="'+SR+'" stroke-width="2.5"/>',
+quick:()=>sdex(3)+sthink+arm('M84 102 Q98 96 108 84',6)+'<rect x="106" y="52" width="44" height="58" rx="4" fill="'+SP+'" '+SK(2.5)+'/><rect x="118" y="46" width="20" height="10" rx="3" fill="#C9D4E5" '+SK(2.5)+'/><path d="M114 70 l4 4 8 -8" fill="none" stroke="#1E8E4F" stroke-width="3" stroke-linecap="round"/><path d="M130 72 L144 72 M114 88 L126 88 M130 90 L144 90 M114 100 L144 100" '+SK(2.2)+'/>',
+smart:()=>shugo(1)+arm('M84 100 Q96 84 100 70',6)+'<circle cx="132" cy="82" r="24" fill="'+SP+'" '+SK(2.5)+'/><circle cx="132" cy="82" r="15" fill="'+SO+'" '+SK(2.5)+'/><circle cx="132" cy="82" r="6" fill="'+SP+'" '+SK(2.5)+'/><path d="M104 64 L130 80" '+SK(3)+'/><path d="M104 64 l-6 -2 m6 2 l-2 -6" '+SK(2.5)+'/>'+sstar,
+detective:()=>sdex(3)+sthink+arm('M84 102 Q96 96 104 86',6)+'<circle cx="124" cy="70" r="18" fill="rgba(200,225,255,.6)" '+SK(3)+'/><path d="M111 83 L98 98" stroke="#7A5A3A" stroke-width="7" stroke-linecap="round"/><path d="M111 83 L98 98" fill="none" '+SK(2)+'/><path d="M116 66 Q122 62 128 66" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>',
+listen:()=>sdex(0)+'<path d="M24 54 Q24 14 58 14 Q92 14 92 54" fill="none" '+SK(4)+'/><rect x="16" y="46" width="14" height="22" rx="6" fill="'+SO+'" '+SK(2.5)+'/><rect x="86" y="46" width="14" height="22" rx="6" fill="'+SO+'" '+SK(2.5)+'/><path d="M112 60 Q120 70 112 80 M122 52 Q136 70 122 88 M132 44 Q152 70 132 96" fill="none" stroke="'+TIE+'" stroke-width="3" stroke-linecap="round"/>',
+match:()=>sdex(1)+arm('M84 102 Q96 94 102 84',6)+'<rect x="100" y="56" width="28" height="38" rx="5" fill="'+K+'" '+SK(2.5)+' transform="rotate(-10 114 75)"/><rect x="122" y="54" width="28" height="38" rx="5" fill="'+SY+'" '+SK(2.5)+' transform="rotate(8 136 73)"/><path d="M130 72 l4 4 8 -8" fill="none" '+SK(3)+' transform="rotate(8 136 73)"/>'+sstar,
+speak:()=>shugo(0)+arm('M84 100 Q92 88 88 78',6)+'<rect x="80" y="62" width="14" height="22" rx="7" fill="#4A5675" '+SK(2.5)+'/><path d="M87 84 L87 96" '+SK(3)+'/><path d="M100 60 Q108 70 100 80 M110 52 Q124 70 110 88" fill="none" stroke="'+SO+'" stroke-width="3" stroke-linecap="round"/><rect x="118" y="40" width="38" height="24" rx="10" fill="'+SP+'" '+SK(2.5)+'/><path d="M126 52 L148 52" '+SK(2.2)+'/>',
+fix:()=>sdex(0)+arm('M84 102 Q100 96 112 88',6)+'<rect x="108" y="48" width="44" height="56" rx="3" fill="'+SP+'" '+SK(2.5)+'/><path d="M114 60 L146 60 M114 70 L146 70 M114 80 L134 80" stroke="#C9D4E5" stroke-width="3" stroke-linecap="round"/><path d="M114 70 L132 70" stroke="'+SR+'" stroke-width="3" stroke-linecap="round"/><path d="M108 96 L130 74" stroke="'+SR+'" stroke-width="6" stroke-linecap="round"/><path d="M108 96 L130 74" fill="none" '+SK(1.8)+'/>',
+builder:()=>shugo(3)+sthink+arm('M84 100 Q98 96 108 98',6)+'<rect x="106" y="94" width="22" height="18" rx="3" fill="'+SO+'" '+SK(2.5)+'/><rect x="128" y="94" width="24" height="18" rx="3" fill="'+SY+'" '+SK(2.5)+'/><rect x="116" y="74" width="26" height="18" rx="3" fill="#BFD7FF" '+SK(2.5)+'/><rect x="124" y="52" width="22" height="18" rx="3" fill="'+SP+'" '+SK(2.5)+' transform="rotate(12 135 61)"/>',
+attack:()=>shugo(1)+arm('M84 100 Q98 90 104 80',6)+'<circle cx="126" cy="76" r="22" fill="'+SP+'" '+SK(3)+'/><rect x="121" y="48" width="10" height="7" rx="2" fill="'+K+'"/><path d="M126 76 L126 62 M126 76 L136 82" '+SK(3)+'/><path d="M100 56 L92 50 M98 66 L90 64" stroke="'+SO+'" stroke-width="3" stroke-linecap="round"/>'+sstar
+};
+const art=id=>SCENE[id]?'<svg class="fart" width="76" height="58" viewBox="0 0 164 124" aria-hidden="true" focusable="false">'+SCENE[id]()+'</svg>':'';
+
+/* ---------- how to play (first time per mode) ---------- */
+SCENE.daily=()=>shugo(1)+arm('M84 100 Q100 92 104 78',6)+'<rect x="96" y="54" width="22" height="16" rx="3" fill="'+SR+'" '+SK(2.5)+'/><rect x="103" y="40" width="8" height="15" rx="3" fill="#7A5A3A" '+SK(2.5)+'/><rect x="112" y="78" width="40" height="34" rx="3" fill="'+SP+'" '+SK(2.5)+'/><rect x="118" y="88" width="28" height="12" rx="2" fill="none" stroke="'+SR+'" stroke-width="2.5" transform="rotate(-6 132 94)"/>'+sstar;
+const HOWTO={
+daily:{s:['Answer 5 mixed questions, once a day.','Finish to get today\'s stamp on your time card.','Miss a day and your streak starts again.'],ex:['We ___ the fix <span class="hl">yesterday</span>.','deployed']},
+review:{s:['Every answer you miss in any game is saved here.','Get it right twice in a row to clear it.'],ex:null},
+quick:{s:['Read the sentence and pick the verb that fits the gap.','The highlighted words are your clue.'],ex:['We ___ the fix <span class="hl">yesterday</span>.','deployed']},
+smart:{s:['Questions focus on the tenses you miss most.','The more you play, the better it targets.'],ex:null},
+detective:{s:['The verb is underlined. Choose which tense it is.','Find the signal word first.'],ex:['We <u>have been fixing</u> this bug for two days.','Present perfect continuous']},
+listen:{s:['Tap Play and listen. The sentence stays hidden.','Pick the verb you heard. Tap Slower if you need it.'],ex:null},
+match:{s:['Flip two cards at a time.','Match each signal word with its tense in as few moves as you can.'],ex:['already','Present perfect']},
+speak:{s:['Tap the mic and read the sentence aloud.','Red words weren\'t clear. 80% or more passes.','Your browser will ask to use the microphone.'],ex:null},
+fix:{s:['The red words are wrong.','Choose the correct form to replace them.'],ex:['We <span class="flag">have deployed</span> it yesterday.','deployed']},
+builder:{s:['Tap words to build the sentence in order.','One extra word doesn\'t belong. Leave it out.'],ex:['We · have · completed · Phase 1','We have completed Phase 1.']},
+attack:{s:['Answer as many as you can in 60 seconds.','Three wrong answers and the round ends.'],ex:null}
+};
+function howto(mode){CUR='howto';const h=HOWTO[mode];
+view('<div class="bar"><button class="x" data-act="home" aria-label="Back to home">×</button><span class="muted">How to play</span></div><section class="howto"><svg width="100%" viewBox="0 0 164 124" style="max-width:260px;display:block;margin:0 auto" aria-hidden="true">'+SCENE[mode]()+'</svg><h2 class="h1">'+esc(MNAME[mode])+'</h2><ol class="steps">'+h.s.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+
+(h.ex?'<div class="card"><div class="typed" style="font-size:18px;line-height:30px">'+h.ex[0]+'</div><div class="exa">→ '+esc(h.ex[1])+'</div></div>':'')+'</section><button class="btn btn-ink" data-act="go" data-m="'+mode+'">Start</button>')}
+
 /* ---------- question makers ---------- */
 function hlSig(s,sig){if(!sig)return esc(s);const i=s.indexOf(sig);if(i<0)return esc(s);return esc(s.slice(0,i))+'<span class="hl">'+esc(sig)+'</span>'+esc(s.slice(i+sig.length))}
 function withSlot(s,sig,slot,hl){const [a,b]=s.split('___');const p=hl?hlSig:(x=>esc(x));return p(a,sig)+slot+p(b,sig)}
@@ -423,7 +473,7 @@ o.daily=o.daily||{};for(const [k,v] of Object.entries(b.daily||{}))o.daily[k]=o.
 o.mistakes=o.mistakes||{};for(const [k,v] of Object.entries(b.mistakes||{}))o.mistakes[k]=k in o.mistakes?Math.min(o.mistakes[k],v):v;
 o.tense=o.tense||{};for(const [k,v] of Object.entries(b.tense||{}))if(!o.tense[k]||v.n>o.tense[k].n)o.tense[k]=v;
 const h=new Map();for(const e of [...(o.history||[]),...(b.history||[])])h.set(e.id,e);o.history=[...h.values()].sort((x,y)=>y.at-x.at).slice(0,200);
-if(!o.topic&&b.topic)o.topic=b.topic;return o}
+o.seen=Object.assign({},b.seen||{},o.seen||{});if(!o.topic&&b.topic)o.topic=b.topic;return o}
 async function pushNow(){if(!FB||!USER)return;clearTimeout(pt);try{await FB.setDoc(FB.doc(FB.db,'users',USER.uid),{state:JSON.parse(JSON.stringify(ST)),updatedAt:FB.serverTimestamp()});SYNC='synced'}catch(e){SYNC='error'}refresh()}
 function pushSoon(){if(!FB||!USER)return;clearTimeout(pt);pt=setTimeout(pushNow,1200)}
 function refresh(){if(CUR==='home')home(true);else if(CUR==='stats')stats(true);else if(CUR==='history')historyView(true)}
@@ -456,9 +506,9 @@ else if(!fut)cell='<span class="miss">No stamp</span>';
 rows+='<div class="tcr'+(isT?' today':'')+(fut?' later':'')+'"><span class="d">'+DN[i]+'</span>'+cell+'</div>'}
 lastStamp=null;
 const say=done?(sk>1?'Clocked in. That\'s '+sk+' days in a row.':'Clocked in for today. See you tomorrow.'):(sk>0?greet()+'! Keep your '+sk+'-day streak going.':greet()+'! Clock in for today?');
-const mc=mcount();const review='<button class="fold f-rev" data-act="play" data-m="review"><span class="tab" style="left:0">Review</span><div><div class="t">Mistakes</div><div class="s">'+(mc?'Get each one right twice to clear it':'Missed answers land here')+'</div></div>'+(mc?'<span class="stamp" aria-label="'+mc+' to review">'+mc+'</span>':'<span class="s">Empty</span>')+'</button>';
+const mc=mcount();const review='<button class="fold f-rev" data-act="play" data-m="review"><span class="tab" style="left:0">Review</span><div><div class="t">Mistakes</div><div class="s">'+(mc?mc+' to clear. Get each one right twice':'Empty. Missed answers land here')+'</div></div><span class="fr">'+art('review')+(mc?'<span class="stamp fcount" aria-hidden="true">'+mc+'</span>':'')+'</span></button>';
 const folders=review+MODES.map(m=>{const b=ST.best[m.id];const bt=b==null?'':m.id==='match'?'Best: '+b+' moves':m.id==='attack'?'Best: '+b+' correct':'Best: '+b+'/'+m.n;
-return '<button class="fold '+m.f+'" data-act="play" data-m="'+m.id+'"><span class="tab" style="left:'+m.x+'%">'+m.tab+'</span><div><div class="t">'+m.t+'</div><div class="s">'+m.s+'</div>'+(bt?'<div class="best">'+bt+'</div>':'')+'</div><span class="lvl" aria-label="Level '+m.lv+' of 3">'+[1,2,3].map(i=>'<i class="'+(i>m.lv?'o':'')+'"></i>').join('')+'</span></button>'}).join('');
+return '<button class="fold '+m.f+'" data-act="play" data-m="'+m.id+'"><span class="tab" style="left:'+m.x+'%">'+m.tab+'</span><div><div class="t">'+m.t+'</div><div class="s">'+m.s+'</div>'+(bt?'<div class="best">'+bt+'</div>':'')+'</div><span class="fr">'+art(m.id)+'<span class="lvl" aria-label="Level '+m.lv+' of 3">'+[1,2,3].map(i=>'<i class="'+(i>m.lv?'o':'')+'"></i>').join('')+'</span></span></button>'}).join('');
 view('<h1 class="sr">Tense time</h1><header class="hd"><div class="logo">Tense time<small>English for the workday</small></div>'+hugo(done?1:0,120,'hugo')+'</header>'+
 '<div class="bubble hugo-say" style="align-self:flex-end;border-radius:14px 3px 14px 14px">'+esc(say)+'</div>'+
 '<section class="tc paper" aria-label="Daily practice time card"><div class="tch"><b>Time card</b><span class="muted" style="font-size:14px">'+(sk?sk+(sk>1?' days':' day')+' in a row':'Start a streak today')+'</span></div>'+rows+'</section>'+
@@ -468,7 +518,7 @@ view('<h1 class="sr">Tense time</h1><header class="hd"><div class="logo">Tense t
 '<div class="links"><button class="statlink" data-act="stats">My stats</button><button class="statlink" data-act="history">History</button></div>',keep)}
 
 /* ---------- game runner ---------- */
-function start(mode){CUR='game';
+function start(mode,skip){if(!skip&&HOWTO[mode]&&!(ST.seen&&ST.seen[mode]))return howto(mode);CUR='game';
 R=Math.random;const tp=ST.topic||'all';const BK=tp==='all'?BANK:BANK.filter(b=>b[6]===tp),BD=tp==='all'?BUILD:BUILD.filter(b=>b[4]===tp);
 if(mode==='match')return startMatch();
 let qs=[];
@@ -594,6 +644,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
 if(a==='home'){if(REC){try{REC.abort()}catch(e){}REC=null}try{speechSynthesis.cancel()}catch(e){}G=null;home()}
 else if(a==='play')start(b.dataset.m);
 else if(a==='daily')start('daily');
+else if(a==='go'){ST.seen=ST.seen||{};ST.seen[b.dataset.m]=1;save();start(b.dataset.m,true)}
 else if(a==='ans')answer(+b.dataset.i);
 else if(a==='tans')tanswer(+b.dataset.i);
 else if(a==='next')next();
