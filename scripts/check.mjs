@@ -21,6 +21,23 @@ if (!BUILD) fail.push('BUILD not found'); else BUILD.forEach((b, i) => {
   if (!TENSES.includes(t)) fail.push(id + ': unknown tense ' + t);
   if (s.split(' ').includes(x)) fail.push(id + ': distractor appears in sentence');
 });
+const TOPICS = ['meet', 'mail', 'ops', 'pres'];
+const T0 = (js.match(/const T0='([^']+)'/) || [])[1]?.split(' ') || [];
+const T1 = (js.match(/const T1='([^']+)'/) || [])[1]?.split(' ') || [];
+if (BANK && BUILD) {
+  const bt = BANK.map((b, i) => b[6] || T0[i]), ut = BUILD.map((b, i) => b[4] || T1[i]);
+  bt.forEach((t, i) => { if (!TOPICS.includes(t)) fail.push(`BANK[${i}]: unknown topic ${t}`); });
+  ut.forEach((t, i) => { if (!TOPICS.includes(t)) fail.push(`BUILD[${i}]: unknown topic ${t}`); });
+  for (const t of TOPICS) {
+    const nb = bt.filter(x => x === t).length, nu = ut.filter(x => x === t).length;
+    if (nb < 10) fail.push(`topic ${t} has only ${nb} fill-in questions (need 10)`);
+    if (nu < 8) fail.push(`topic ${t} has only ${nu} builder sentences (need 8)`);
+  }
+  const seen = new Set();
+  BANK.forEach((b, i) => { if (seen.has(b[0])) fail.push(`BANK[${i}]: duplicate sentence`); seen.add(b[0]); });
+  const seenU = new Set();
+  BUILD.forEach((b, i) => { if (seenU.has(b[0])) fail.push(`BUILD[${i}]: duplicate sentence`); seenU.add(b[0]); });
+}
 let mf = null;
 try { mf = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8')); } catch (e) { fail.push('manifest.webmanifest is not valid JSON'); }
 if (mf) {
