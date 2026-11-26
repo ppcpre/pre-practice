@@ -1,5 +1,5 @@
 .DS_Store
-node_modules/
-.wrangler/
 .lighthouseci/
+.wrangler/
 lighthouse-report/
+node_modules/

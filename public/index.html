@@ -7,6 +7,7 @@
 <meta name="description" content="Practice English tenses for the workday: daily practice, six quick games, and work topics for meetings, emails and DevOps.">
 <meta name="theme-color" content="#D9E1E8">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="firebase-config.js"></script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,6 +68,14 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outlin
 .topics{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:-4px}
 .tp{padding:8px 13px;border-radius:999px;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--ink2);color:var(--ink2)}
 .tp.on{background:var(--ink);color:var(--paper);box-shadow:none;font-weight:500}
+.acct{display:flex;align-items:center;gap:12px;text-align:left;background:var(--paper);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.35;box-shadow:0 1px 0 var(--shadow);width:100%}
+.acct .av{width:36px;height:36px;border-radius:50%;background:var(--or);color:#1C2541;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;flex-shrink:0}
+.links{display:flex;justify-content:center;gap:18px}
+.tbs{padding:6px 16px}.tb{padding:10px 0;border-bottom:1px solid var(--rule)}.tb:last-child{border:none}
+.tbh{display:flex;justify-content:space-between;gap:8px;font-size:15px}.tbh .muted{font-size:13px}
+.tbt{height:8px;border-radius:9px;background:var(--rule);margin-top:6px;overflow:hidden}.tbt div{height:100%;background:var(--ink);border-radius:9px}.tbt div.lo{background:var(--red)}
+.hr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;margin-top:8px;font-size:15px}
+.hr b{display:block;font-weight:500}.hr .muted{font-size:13px}.hs{font-weight:700;font-size:17px;white-space:nowrap}
 .statlink{align-self:center;font-size:15px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;padding:8px}
 
 .bar{display:flex;align-items:center;gap:12px}
@@ -335,9 +344,10 @@ const MNAME=Object.fromEntries(MODES.map(m=>[m.id,m.t]));MNAME.daily='Daily prac
 
 /* ---------- storage ---------- */
 const KEY='tensetime.v1';
-let ST={best:{},plays:{},answered:0,correct:0,daily:{},bestStreak:0};
+let ST={best:{},plays:{},answered:0,correct:0,daily:{},bestStreak:0,tense:{},history:[]};
 try{const r=localStorage.getItem(KEY);if(r)ST=Object.assign(ST,JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+const save=()=>{saveLocal();if(typeof pushSoon==='function')pushSoon()};
 
 /* ---------- utils ---------- */
 const $=s=>document.querySelector(s);
@@ -390,6 +400,31 @@ function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUttera
 const SPK='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const listen=t=>canSpeak?'<button class="listen" data-act="say" data-t="'+esc(t)+'">'+SPK+'<span>Listen</span></button>':'';
 
+/* ---------- cloud sync (Firebase) ---------- */
+const FBC=window.FIREBASE_CONFIG;let FB=null,USER=null,SYNC='off',AUTHERR='',CUR='home',pt=null;
+function merge(a,b){const o=JSON.parse(JSON.stringify(a||{}));b=b||{};
+o.best=o.best||{};for(const [k,v] of Object.entries(b.best||{})){const c=o.best[k];o.best[k]=c==null?v:k==='match'?Math.min(c,v):Math.max(c,v)}
+o.plays=o.plays||{};for(const [k,v] of Object.entries(b.plays||{}))o.plays[k]=Math.max(o.plays[k]||0,v);
+for(const k of ['answered','correct','bestStreak'])o[k]=Math.max(o[k]||0,b[k]||0);
+o.daily=o.daily||{};for(const [k,v] of Object.entries(b.daily||{}))o.daily[k]=o.daily[k]?Math.min(o.daily[k],v):v;
+o.mistakes=o.mistakes||{};for(const [k,v] of Object.entries(b.mistakes||{}))o.mistakes[k]=k in o.mistakes?Math.min(o.mistakes[k],v):v;
+o.tense=o.tense||{};for(const [k,v] of Object.entries(b.tense||{}))if(!o.tense[k]||v.n>o.tense[k].n)o.tense[k]=v;
+const h=new Map();for(const e of [...(o.history||[]),...(b.history||[])])h.set(e.id,e);o.history=[...h.values()].sort((x,y)=>y.at-x.at).slice(0,200);
+if(!o.topic&&b.topic)o.topic=b.topic;return o}
+async function pushNow(){if(!FB||!USER)return;clearTimeout(pt);try{await FB.setDoc(FB.doc(FB.db,'users',USER.uid),{state:JSON.parse(JSON.stringify(ST)),updatedAt:FB.serverTimestamp()});SYNC='synced'}catch(e){SYNC='error'}refresh()}
+function pushSoon(){if(!FB||!USER)return;clearTimeout(pt);pt=setTimeout(pushNow,1200)}
+function refresh(){if(CUR==='home')home(true);else if(CUR==='stats')stats(true);else if(CUR==='history')historyView(true)}
+async function initCloud(){if(!FBC||!FBC.apiKey)return;try{const F=await import('./vendor/firebase.js');const app=F.initializeApp(FBC);const auth=F.getAuth(app);const db=F.getFirestore(app);FB={...F,auth,db};SYNC='ready';
+F.getRedirectResult(auth).catch(e=>{AUTHERR=authMsg(e);refresh()});
+F.onAuthStateChanged(auth,async u=>{USER=u;AUTHERR='';if(u){SYNC='syncing';refresh();try{const snap=await F.getDoc(F.doc(db,'users',u.uid));if(snap.exists())ST=merge(ST,snap.data().state);saveLocal();await pushNow()}catch(e){SYNC='error'}}else SYNC='ready';refresh()});refresh()}catch(e){FB=null;SYNC='off'}}
+function authMsg(e){const c=(e&&e.code)||'';if(c==='auth/unauthorized-domain')return 'Sign-in isn\'t set up for this address yet. Add it under Authorized domains in Firebase.';if(c==='auth/network-request-failed')return 'No connection. Check your internet and try again.';return 'Couldn\'t sign in. Try again.'}
+async function signIn(){if(!FB)return;AUTHERR='';const pr=new FB.GoogleAuthProvider();try{await FB.signInWithPopup(FB.auth,pr)}catch(e){const c=e.code||'';if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{await FB.signInWithRedirect(FB.auth,pr)}catch(x){AUTHERR=authMsg(x)}}else if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request')AUTHERR=authMsg(e);refresh()}}
+async function signOutNow(){if(!FB)return;await pushNow();await FB.signOut(FB.auth)}
+const firstName=()=>USER?((USER.displayName||USER.email||'').split(/[ @]/)[0]):'';
+function acctLine(){if(!FB)return '';if(!USER)return '<button class="acct" data-act="signin">'+GICON+'<span><b>Sign in with Google</b><br><span class="muted">Keep your streak and history on every device</span></span></button>'+(AUTHERR?'<p class="err" role="alert">'+esc(AUTHERR)+'</p>':'');
+return '<button class="acct" data-act="history"><span class="av" aria-hidden="true">'+esc((firstName()[0]||'?').toUpperCase())+'</span><span><b>'+esc(firstName())+'</b><br><span class="muted">'+(SYNC==='syncing'?'Syncing...':SYNC==='error'?'Saved on this device. Sync will retry.':'Synced to your Google account')+'</span></span></button>'}
+const GICON='<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
 /* ---------- state ---------- */
 let G=null,timer=null,lastStamp=null;
 const app=$('#app');
@@ -397,7 +432,7 @@ function view(h,keep){clearInterval(timer);timer=null;app.innerHTML=h;if(!keep)w
 
 /* ---------- home ---------- */
 function greet(){const h=new Date().getHours();return h<12?'Morning':h<18?'Afternoon':'Evening'}
-function home(){
+function home(keep){CUR='home';
 const today=new Date(),tk=dkey(today),done=!!ST.daily[tk],sk=streak();
 const mon=new Date(today);mon.setDate(today.getDate()-((today.getDay()+6)%7));
 let rows='';const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -414,13 +449,13 @@ return '<button class="fold '+m.f+'" data-act="play" data-m="'+m.id+'"><span cla
 view('<h1 class="sr">Tense time</h1><header class="hd"><div class="logo">Tense time<small>English for the workday</small></div>'+hugo(done?1:0,120,'hugo')+'</header>'+
 '<div class="bubble hugo-say" style="align-self:flex-end;border-radius:14px 3px 14px 14px">'+esc(say)+'</div>'+
 '<section class="tc paper" aria-label="Daily practice time card"><div class="tch"><b>Time card</b><span class="muted" style="font-size:14px">'+(sk?sk+(sk>1?' days':' day')+' in a row':'Start a streak today')+'</span></div>'+rows+'</section>'+
-(done?'<button class="btn btn-line" data-act="daily">Practice today\'s set again</button>':'')+
+(done?'<button class="btn btn-line" data-act="daily">Practice today\'s set again</button>':'')+acctLine()+
 '<div class="topics" role="radiogroup" aria-label="Question topic">'+TOPICS.map(([k,l])=>'<button role="radio" aria-checked="'+((ST.topic||'all')===k)+'" class="tp'+((ST.topic||'all')===k?' on':'')+'" data-act="topic" data-t="'+k+'">'+l+'</button>').join('')+'</div><nav class="drawer" aria-label="Game modes">'+folders+'</nav>'+
 '<div class="dexnote">'+dex(0,84)+'<button class="note" data-act="ref"><b>Forgot a rule?</b>Ask Dex for the cheat sheet.</button></div>'+
-'<button class="statlink" data-act="stats">See my stats</button>')}
+'<div class="links"><button class="statlink" data-act="stats">My stats</button><button class="statlink" data-act="history">History</button></div>',keep)}
 
 /* ---------- game runner ---------- */
-function start(mode){
+function start(mode){CUR='game';
 R=Math.random;const tp=ST.topic||'all';const BK=tp==='all'?BANK:BANK.filter(b=>b[6]===tp),BD=tp==='all'?BUILD:BUILD.filter(b=>b[4]===tp);
 if(mode==='match')return startMatch();
 let qs=[];
@@ -443,7 +478,8 @@ const sl=document.querySelector('[data-slot]');if(sl){sl.className='fill';sl.tex
 const c=document.querySelector('.coach');c.innerHTML=dex(ok?1:2,72)+'<div class="bubble">'+(ok?pickLine(['Nice one.','Spot on.','Exactly right.','You got it.']):'Not quite. Here\'s why.')+'</div>';
 $('#after').innerHTML='<div class="why"><b>'+esc(TN[q.tense])+'</b>'+esc(q.why)+listen(fullText(q))+'</div><button class="btn btn-ink" data-act="next" style="margin-top:12px;width:100%">'+(G.i===G.qs.length-1?'See results':'Next question')+'</button>';
 $('#after').querySelector('[data-act=next]').focus({preventScroll:true});$('#after').scrollIntoView({behavior:'smooth',block:'nearest'})}
-function record(ok,q){mark(q,ok);ST.answered++;if(ok){ST.correct++;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else{G.run=0;G.missed.push(q)}save()}
+function tstat(q,ok){ST.tense=ST.tense||{};const t=ST.tense[q.tense]||{c:0,n:0};t.n++;if(ok)t.c++;ST.tense[q.tense]=t}
+function record(ok,q){mark(q,ok);tstat(q,ok);ST.answered++;if(ok){ST.correct++;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else{G.run=0;G.missed.push(q)}save()}
 const pickLine=a=>a[Math.floor(Math.random()*a.length)];
 function next(){G.i++;if(G.i>=G.qs.length)return results();ask()}
 
@@ -465,7 +501,7 @@ view('<div class="bar"><button class="x" data-act="home" aria-label="Quit to hom
 tick();timer=setInterval(tick,200)}
 function tick(){const left=Math.max(0,G.end-Date.now());const s=Math.ceil(left/1000);const c=$('#clk');if(c)c.textContent='0:'+pad(s);const b=$('#tbar');if(b)b.style.width=(left/600)+'%';if(left<=0){clearInterval(timer);results()}}
 function tanswer(i){if(G.locked)return;G.locked=true;const q=G.cur,ok=q.opts[i]===q.ans;
-mark(q,ok);ST.answered++;if(ok){ST.correct++;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else{G.run=0;G.lives--;G.missed.push(q)}save();
+mark(q,ok);tstat(q,ok);ST.answered++;if(ok){ST.correct++;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else{G.run=0;G.lives--;G.missed.push(q)}save();
 document.querySelectorAll('.op').forEach((b,j)=>{if(q.opts[j]===q.ans)b.classList.add('ok');else if(j===i)b.classList.add('no')});
 setTimeout(()=>{if(!G||G.mode!=='attack')return;if(G.lives<=0||Date.now()>=G.end)return results();clearInterval(timer);nextAttack()},ok?380:900)}
 
@@ -483,10 +519,11 @@ G.busy=true;renderMatch('no');setTimeout(()=>{G.open=[];G.busy=false;renderMatch
 function emptyReview(){view('<div class="bar"><button class="x" data-act="home" aria-label="Back to home">×</button><span class="h1">Mistakes</span></div><div class="coach">'+dex(1,72)+'<div class="bubble">Nothing to review right now. When you miss an answer in any game, it lands here until you get it right twice in a row.</div></div><button class="btn btn-ink" data-act="home">Back to home</button>')}
 
 /* ---------- results ---------- */
-function results(){clearInterval(timer);if(!G||G.over)return;G.over=true;const m=G.mode;ST.plays[m]=(ST.plays[m]||0)+1;let big,sub,pct,isBest=false;
+function results(){CUR='results';clearInterval(timer);if(!G||G.over)return;G.over=true;const m=G.mode;ST.plays[m]=(ST.plays[m]||0)+1;let big,sub,pct,isBest=false;
 if(m==='match'){const secs=Math.round((Date.now()-G.t0)/1000);big=G.moves+'<small> moves</small>';sub='6 pairs in '+secs+' seconds';pct=G.moves<=8?1:G.moves<=11?.75:.5;if(ST.best.match==null||G.moves<ST.best.match){ST.best.match=G.moves;isBest=true}}
 else if(m==='attack'){big=G.score+'<small> correct</small>';sub='Best run: '+G.bestRun+' in a row';pct=G.score>=12?1:G.score>=7?.75:.4;if(ST.best.attack==null||G.score>ST.best.attack){ST.best.attack=G.score;isBest=true}}
 else{const n=G.qs.length;big=G.score+'<small>/'+n+'</small>';pct=G.score/n;sub=m==='review'?(G.cleared||0)+' cleared · '+mcount()+' left to review':G.bestRun>1?'Best run: '+G.bestRun+' in a row':'';if(m!=='daily'&&m!=='review'&&(ST.best[m]==null||G.score>ST.best[m])){ST.best[m]=G.score;isBest=true}}
+ST.history=ST.history||[];ST.history.unshift({id:Date.now()+'-'+m,at:Date.now(),m,tp:(m==='daily'||m==='review'||m==='match')?'all':(ST.topic||'all'),s:m==='match'?G.moves:G.score,n:m==='match'||m==='attack'?0:G.qs.length});ST.history=ST.history.slice(0,200);
 let stamped=false;if(m==='daily'){const k=dkey(new Date());if(!ST.daily[k]){ST.daily[k]=Date.now();stamped=true;lastStamp=k}ST.bestStreak=Math.max(ST.bestStreak||0,streak())}
 save();
 const mood=pct>=.7?1:pct>=.4?0:2;
@@ -497,11 +534,17 @@ view('<div class="bar"><button class="x" data-act="home" aria-label="Back to hom
 '<div class="row2"><button class="btn btn-line" data-act="home">Home</button><button class="btn btn-ink" data-act="play" data-m="'+m+'">'+(m==='daily'?'Practice again':'Play again')+'</button></div>')}
 
 /* ---------- reference & stats ---------- */
-function ref(){let g='',h='';REF.forEach(r=>{if(r.g!==g){g=r.g;h+='<p class="grp">'+esc(g)+'</p>'}h+='<div class="rc paper"><h3>'+esc(TN[r.k])+'</h3><div class="f">'+esc(r.f)+'</div><div class="sg">Signal words: '+esc(r.s)+'</div><div class="ex">'+esc(r.e)+'</div>'+listen(r.e)+'</div>'});
+function ref(){CUR='ref';let g='',h='';REF.forEach(r=>{if(r.g!==g){g=r.g;h+='<p class="grp">'+esc(g)+'</p>'}h+='<div class="rc paper"><h3>'+esc(TN[r.k])+'</h3><div class="f">'+esc(r.f)+'</div><div class="sg">Signal words: '+esc(r.s)+'</div><div class="ex">'+esc(r.e)+'</div>'+listen(r.e)+'</div>'});
 view('<div class="bar"><button class="x" data-act="home" aria-label="Back to home">×</button><span class="h1">Cheat sheet</span></div><div class="coach">'+dex(0,72)+'<div class="bubble">Find the signal word, then pick the tense. That\'s the whole trick.</div></div><div class="ref">'+h+'</div><div class="paper rc" style="margin-top:4px"><h3>Status update formula</h3><div class="sg">Done, doing, will do</div><div class="ex">We have finished UAT. We are fixing two minor bugs, and we will deliver the final version next Monday.</div>'+listen('We have finished UAT. We are fixing two minor bugs, and we will deliver the final version next Monday.')+'</div><button class="btn btn-ink" data-act="home">Back to home</button>')}
-function stats(){const acc=ST.answered?Math.round(ST.correct/ST.answered*100):0;const days=Object.keys(ST.daily).length;
+function stats(keep){CUR='stats';const acc=ST.answered?Math.round(ST.correct/ST.answered*100):0;const days=Object.keys(ST.daily).length;
 view('<div class="bar"><button class="x" data-act="home" aria-label="Back to home">×</button><span class="h1">My stats</span></div><div class="st"><div class="sbox paper"><div class="v">'+streak()+'</div><div class="k">Day streak</div></div><div class="sbox paper"><div class="v">'+Math.max(ST.bestStreak||0,streak())+'</div><div class="k">Longest streak</div></div><div class="sbox paper"><div class="v">'+days+'</div><div class="k">Days clocked in</div></div><div class="sbox paper"><div class="v">'+acc+'%</div><div class="k">Accuracy, '+ST.answered+' answers</div></div></div><p class="grp">Best by game</p><div class="slist paper">'+
-MODES.map(m=>{const b=ST.best[m.id];return '<div class="r"><span>'+m.t+'</span><span class="muted">'+(b==null?'Not played':m.id==='match'?b+' moves':m.id==='attack'?b+' correct':b+'/'+m.n)+'</span></div>'}).join('')+'</div><p class="muted" style="font-size:14px;line-height:1.5">Your progress is saved in this browser only. Clearing site data resets it.</p><button class="btn btn-line" data-act="home">Back to home</button>')}
+MODES.map(m=>{const b=ST.best[m.id];return '<div class="r"><span>'+m.t+'</span><span class="muted">'+(b==null?'Not played':m.id==='match'?b+' moves':m.id==='attack'?b+' correct':b+'/'+m.n)+'</span></div>'}).join('')+'</div>'+(FB?(USER?'<p class="muted" style="font-size:14px;line-height:1.5">Signed in as '+esc(USER.email||firstName())+'. Progress syncs to your Google account.</p><button class="btn btn-line" data-act="signout">Sign out</button>':acctLine()):'<p class="muted" style="font-size:14px;line-height:1.5">Your progress is saved in this browser only. Clearing site data resets it.</p>')+'<button class="btn btn-line" data-act="home">Back to home</button>',keep)}
+function historyView(keep){CUR='history';const H=ST.history||[];const T=ST.tense||{};
+const bars=TK.map(k=>{const t=T[k];const pc=t&&t.n?Math.round(t.c/t.n*100):null;return '<div class="tb"><div class="tbh"><span>'+esc(TN[k])+'</span><span class="muted">'+(pc==null?'No answers yet':pc+'% · '+t.n+(t.n===1?' answer':' answers'))+'</span></div><div class="tbt"><div style="width:'+(pc||0)+'%" class="'+(pc!=null&&pc<60?'lo':'')+'"></div></div></div>'}).join('');
+const weak=TK.filter(k=>T[k]&&T[k].n>=5).sort((a,b)=>T[a].c/T[a].n-T[b].c/T[b].n)[0];
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let last='',rows='';
+for(const e of H.slice(0,40)){const d=new Date(e.at);const dl=DN[d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()];if(dl!==last){last=dl;rows+='<p class="grp">'+dl+'</p>'}const tp=e.tp&&e.tp!=='all'?esc(Object.fromEntries(TOPICS)[e.tp]||'')+' · ':'';const sc=e.m==='match'?e.s+' moves':e.m==='attack'?e.s+' correct':e.s+'/'+e.n;rows+='<div class="hr paper"><span><b>'+esc(MNAME[e.m]||e.m)+'</b><span class="muted">'+tp+pad(d.getHours())+':'+pad(d.getMinutes())+'</span></span><span class="hs">'+sc+'</span></div>'}
+view('<div class="bar"><button class="x" data-act="home" aria-label="Back to home">×</button><span class="h1">History</span></div>'+(FB&&!USER?acctLine():'')+'<div class="coach">'+dex(weak?3:0,72)+'<div class="bubble">'+(weak?'Your weakest tense right now is '+esc(TN[weak].toLowerCase())+'. Check the cheat sheet, then try a few rounds.':'Play a few rounds and I\'ll show which tenses need work.')+'</div></div><p class="grp">Accuracy by tense</p><div class="paper tbs">'+bars+'</div><p class="grp">Recent rounds</p>'+(rows||'<div class="paper hr"><span class="muted">No rounds yet. Your games will appear here.</span></div>')+'<button class="btn btn-line" data-act="home">Back to home</button>',keep)}
 
 /* ---------- events ---------- */
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
@@ -518,9 +561,12 @@ else if(a==='check')checkBuild();
 else if(a==='flip')flip(+b.dataset.i);
 else if(a==='topic'){ST.topic=b.dataset.t;save();home();const t=document.querySelector('.topics');if(t)t.scrollIntoView({block:'center'})}
 else if(a==='say')speak(b.dataset.t);
+else if(a==='signin')signIn();
+else if(a==='signout')signOutNow();
+else if(a==='history')historyView();
 else if(a==='ref')ref();
 else if(a==='stats')stats()});
-home();
+home();initCloud();
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 })();
 </script>

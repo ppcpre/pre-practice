@@ -19,3 +19,26 @@ English tense practice for the workday, with Hugo and Dex. Static PWA, no build 
 ## Updating the app
 
 Edit files in `public/`, bump `CACHE` in `public/sw.js` (for example `tensetime-v3`) so installed copies refresh, run `node scripts/check.mjs`, then push. The Lighthouse report is attached to each CI run as an artifact.
+
+## Google sign-in (Firebase)
+
+Sign-in is optional. Without it, progress stays in the browser. With it, streak, scores, Mistakes and history sync to the user's Google account.
+
+One-time setup:
+
+1. [Firebase console](https://console.firebase.google.com) → **Add project** (Google Analytics not needed).
+2. **Build → Authentication → Get started → Sign-in method → Google → Enable**. Pick a support email and save.
+3. **Authentication → Settings → Authorized domains → Add domain**: `pre-practice.pages.dev` (and any custom domain).
+4. **Build → Firestore Database → Create database** → production mode → region `asia-southeast1` (Singapore).
+5. **Firestore → Rules**: paste the contents of `firestore.rules` and publish.
+6. **Project settings → Your apps → Web (</>)** → register an app → copy the `firebaseConfig` object into `public/firebase-config.js`:
+
+   ```js
+   window.FIREBASE_CONFIG = { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." };
+   ```
+
+   These values identify the project; they are not secrets. Access is controlled by `firestore.rules` and the authorized domains list.
+
+Data model: one document per user at `users/{uid}` with `state` (the same object the app keeps in localStorage) and `updatedAt`.
+
+The Firebase SDK is bundled into `public/vendor/firebase.js` so it works offline and needs no CDN. To update it: `npm install && npm run build:vendor`.

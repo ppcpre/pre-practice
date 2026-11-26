@@ -54,5 +54,21 @@ if (!/serviceWorker[\s\S]{0,80}register\(/.test(html)) fail.push('index.html doe
 const sw = readFileSync('public/sw.js', 'utf8');
 for (const f of (sw.match(/'\.\/[^']+'/g) || []).map(x => x.slice(3, -1)).filter(Boolean))
   if (!existsSync('public/' + f)) fail.push('sw.js caches missing file: ' + f);
+// Sync merge rules (local progress + Google account progress)
+const msrc = js.match(/function merge\(a,b\)\{[\s\S]*?return o\}/);
+if (!msrc) fail.push('merge() not found'); else {
+  const merge = (0, eval)('(' + msrc[0] + ')');
+  const L = { best: { quick: 7, match: 12 }, plays: { quick: 3 }, answered: 30, daily: { a: 200, b: 500 }, mistakes: { x: 1 }, tense: { pa: { c: 3, n: 5 } }, history: [{ id: '1', at: 1 }, { id: '3', at: 3 }] };
+  const Rm = { best: { quick: 9, match: 9 }, plays: { quick: 5 }, answered: 50, daily: { b: 400, c: 100 }, mistakes: { x: 0, y: 1 }, tense: { pa: { c: 8, n: 10 } }, history: [{ id: '2', at: 2 }, { id: '3', at: 3 }] };
+  const m = merge(L, Rm);
+  const t = (c, msg) => { if (!c) fail.push('merge: ' + msg); };
+  t(m.best.quick === 9 && m.best.match === 9, 'best scores');
+  t(m.plays.quick === 5 && m.answered === 50, 'counters');
+  t(Object.keys(m.daily).length === 3 && m.daily.b === 400, 'daily stamps');
+  t(m.mistakes.x === 0 && m.mistakes.y === 1, 'mistakes');
+  t(m.tense.pa.n === 10, 'tense stats');
+  t(m.history.map(h => h.id).join() === '3,2,1', 'history order and de-duplication');
+  t(JSON.stringify(merge(m, m)) === JSON.stringify(m), 'idempotent');
+}
 if (fail.length) { console.error('Checks failed:\n- ' + fail.join('\n- ')); process.exit(1); }
 console.log(`All checks passed: ${BANK.length} fill-in questions, ${BUILD.length} builder sentences.`);
