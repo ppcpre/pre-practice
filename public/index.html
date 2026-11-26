@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tense time</title>
+<meta name="description" content="Practice English tenses for the workday: daily practice, six quick games, and work topics for meetings, emails and DevOps.">
 <meta name="theme-color" content="#D9E1E8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -11,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--desk:#D9E1E8;--paper:#FBFAF5;--ink:#1C2541;--ink2:#4A5675;--ink3:#8A95AA;--rule:#C9D4E5;--or:#FF8A3D;--onor:#1C2541;--red:#D7263D;--hl:#FFE45C;--m1:#F3D98E;--m2:#EECF78;--m3:#E9C665;--mink:#5C4A12;--mink2:#6E5A1C;--shadow:#B8C2CC}
-@media (prefers-color-scheme:dark){:root{--desk:#141A26;--paper:#1F2737;--ink:#E8ECF3;--ink2:#A3AEC4;--ink3:#6B7790;--rule:#33405A;--red:#FF5C70;--hl:rgba(255,228,92,.38);--m1:#6E5C2C;--m2:#665429;--m3:#5D4C24;--mink:#F6E7BA;--mink2:#E2CF98;--shadow:#0B0F17}}
+:root{--desk:#D9E1E8;--paper:#FBFAF5;--ink:#1C2541;--ink2:#4A5675;--ink3:#687489;--rule:#C9D4E5;--or:#FF8A3D;--onor:#1C2541;--red:#D7263D;--hl:#FFE45C;--m1:#F3D98E;--m2:#EECF78;--m3:#E9C665;--mink:#5C4A12;--mink2:#574612;--shadow:#B8C2CC}
+@media (prefers-color-scheme:dark){:root{--desk:#141A26;--paper:#1F2737;--ink:#E8ECF3;--ink2:#A3AEC4;--ink3:#8C97AE;--rule:#33405A;--red:#FF5C70;--hl:rgba(255,228,92,.38);--m1:#6E5C2C;--m2:#665429;--m3:#5D4C24;--mink:#F6E7BA;--mink2:#E2CF98;--shadow:#0B0F17}}
 *{box-sizing:border-box;margin:0}
 html,body{background:var(--desk);color:var(--ink);font-family:'Gabarito',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body{min-height:100vh;min-height:100dvh}
@@ -52,7 +53,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outlin
 .fold{position:relative;text-align:left;background:var(--m1);border-radius:0 12px 12px 12px;padding:14px 16px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 1px 0 rgba(0,0,0,.12);width:100%}
 .fold:not(:last-child){padding-bottom:30px}
 .fold+.fold{margin-top:-12px;padding-top:26px}
-.fold.f2{background:var(--m2)}.fold.f3{background:var(--m3)}
+.fold.f2{background:var(--m2)}.fold.f-rev{background:var(--m2)}.fold.f3{background:var(--m3)}
 .tab{position:absolute;top:-17px;height:19px;padding:0 11px;background:inherit;border-radius:8px 8px 0 0;font-size:13px;color:var(--mink);display:flex;align-items:center}
 .fold .t{font-size:19px;font-weight:500;color:var(--mink)}
 .fold .s{font-size:14px;color:var(--mink2);margin-top:2px}
@@ -92,6 +93,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outlin
 .op.dim{opacity:.5}
 .why{font-size:15px;line-height:1.5;padding:12px 14px;border-radius:12px;background:var(--paper)}
 .why b{display:block;font-size:16px;margin-bottom:2px}
+.listen{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 12px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--ink);font-size:14px;font-weight:500;min-height:36px}
 .err{color:var(--red);font-size:14px;min-height:18px}
 
 .slots{display:flex;flex-wrap:wrap;gap:6px;min-height:46px;align-content:flex-start;font-family:'Courier Prime',monospace;font-size:18px}
@@ -251,14 +253,14 @@ const REF=[
 {g:'Future',k:'gt',f:'am / is / are going to + V1',s:'plans already made, clear evidence',e:'We are going to migrate the database next month.'}
 ];
 const MODES=[
-{id:'quick',t:'Quick quiz',s:'Fill the blank with the right verb',tab:'Warm up',lv:1,n:10,f:'f1',x:0},
+{id:'quick',t:'Quick quiz',s:'Fill the blank with the right verb',tab:'Warm up',lv:1,n:10,f:'f1',x:22},
 {id:'detective',t:'Tense detective',s:'Name the tense in a sentence',tab:'Read',lv:1,n:10,f:'f2',x:30},
 {id:'match',t:'Signal match',s:'Pair signal words with their tense',tab:'Memory',lv:2,n:6,f:'f1',x:58},
 {id:'fix',t:'Fix it',s:"Correct a colleague's sentence",tab:'Edit',lv:2,n:10,f:'f2',x:8},
 {id:'builder',t:'Sentence builder',s:'Put the words in order',tab:'Write',lv:3,n:8,f:'f3',x:40},
 {id:'attack',t:'Time attack',s:'60 seconds, three lives',tab:'Rush',lv:3,n:0,f:'f1',x:66}
 ];
-const MNAME=Object.fromEntries(MODES.map(m=>[m.id,m.t]));MNAME.daily='Daily practice';
+const MNAME=Object.fromEntries(MODES.map(m=>[m.id,m.t]));MNAME.daily='Daily practice';MNAME.review='Mistakes';
 
 /* ---------- storage ---------- */
 const KEY='tensetime.v1';
@@ -307,6 +309,16 @@ function qDetective(b,r){const [s,a,w,t,sig,why]=b;const others=pick(TK.filter(x
 function qFix(b,r){const [s,a,w,t,sig,why]=b;const wrong=w[Math.floor(r()*w.length)];const rest=pick(w.filter(x=>x!==wrong),2,r);return{type:'mc',src:b,html:withSlot(s,sig,'<span class="flag" data-slot>'+esc(wrong)+'</span>',false),prompt:'Replace the red words with the correct form.',hint:"Something's off. Check the time words.",opts:shuf([a,...rest],r),ans:a,tense:t,why,fixSlot:true}}
 function qBuild(b,r){const [s,p,x,t]=b;const words=s.split(' ');return{type:'build',src:b,answer:words,punct:p,chips:shuf([...words,x],r),tense:t,prompt:'Build a '+TN[t].toLowerCase()+' sentence. One word doesn\'t belong.',hint:'Start with the subject.',why:'Correct order: '+s+p}}
 
+/* ---------- mistakes & speech ---------- */
+const qkey=q=>(q.type==='build'?'u:':'b:')+q.src[0];
+function mark(q,ok){ST.mistakes=ST.mistakes||{};const k=qkey(q);if(!ok)ST.mistakes[k]=0;else if(k in ST.mistakes){ST.mistakes[k]++;if(ST.mistakes[k]>=2){delete ST.mistakes[k];G.cleared=(G.cleared||0)+1}}}
+const mcount=()=>Object.keys(ST.mistakes||{}).length;
+const fullText=q=>q.type==='build'?q.answer.join(' ')+q.punct:q.src[0].replace('___',q.src[1]);
+const canSpeak=(()=>{try{return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance==='function'}catch(e){return false}})();
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\b[AB]: /g,''));u.lang='en-US';u.rate=.92;const v=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+const SPK='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const listen=t=>canSpeak?'<button class="listen" data-act="say" data-t="'+esc(t)+'">'+SPK+'<span>Listen</span></button>':'';
+
 /* ---------- state ---------- */
 let G=null,timer=null,lastStamp=null;
 const app=$('#app');
@@ -325,7 +337,8 @@ else if(!fut)cell='<span class="miss">No stamp</span>';
 rows+='<div class="tcr'+(isT?' today':'')+(fut?' later':'')+'"><span class="d">'+DN[i]+'</span>'+cell+'</div>'}
 lastStamp=null;
 const say=done?(sk>1?'Clocked in. That\'s '+sk+' days in a row.':'Clocked in for today. See you tomorrow.'):(sk>0?greet()+'! Keep your '+sk+'-day streak going.':greet()+'! Clock in for today?');
-const folders=MODES.map(m=>{const b=ST.best[m.id];const bt=b==null?'':m.id==='match'?'Best: '+b+' moves':m.id==='attack'?'Best: '+b+' correct':'Best: '+b+'/'+m.n;
+const mc=mcount();const review='<button class="fold f-rev" data-act="play" data-m="review"><span class="tab" style="left:0">Review</span><div><div class="t">Mistakes</div><div class="s">'+(mc?'Get each one right twice to clear it':'Missed answers land here')+'</div></div>'+(mc?'<span class="stamp" aria-label="'+mc+' to review">'+mc+'</span>':'<span class="s">Empty</span>')+'</button>';
+const folders=review+MODES.map(m=>{const b=ST.best[m.id];const bt=b==null?'':m.id==='match'?'Best: '+b+' moves':m.id==='attack'?'Best: '+b+' correct':'Best: '+b+'/'+m.n;
 return '<button class="fold '+m.f+'" data-act="play" data-m="'+m.id+'"><span class="tab" style="left:'+m.x+'%">'+m.tab+'</span><div><div class="t">'+m.t+'</div><div class="s">'+m.s+'</div>'+(bt?'<div class="best">'+bt+'</div>':'')+'</div><span class="lvl" aria-label="Level '+m.lv+' of 3">'+[1,2,3].map(i=>'<i class="'+(i>m.lv?'o':'')+'"></i>').join('')+'</span></button>'}).join('');
 view('<h1 class="sr">Tense time</h1><header class="hd"><div class="logo">Tense time<small>English for the workday</small></div>'+hugo(done?1:0,120,'hugo')+'</header>'+
 '<div class="bubble hugo-say" style="align-self:flex-end;border-radius:14px 3px 14px 14px">'+esc(say)+'</div>'+
@@ -345,6 +358,7 @@ if(mode==='detective')qs=pick(BK,10).map(b=>qDetective(b,R));
 if(mode==='fix')qs=pick(BK,10).map(b=>qFix(b,R));
 if(mode==='builder')qs=pick(BD,8).map(b=>qBuild(b,R));
 if(mode==='daily'){const r=rng(hash(dkey(new Date())));const b=pick(BANK,4,r);qs=[qQuick(b[0],r),qQuick(b[1],r),qDetective(b[2],r),qFix(b[3],r),qBuild(pick(BUILD,1,r)[0],r)];R=Math.random}
+if(mode==='review'){const M=ST.mistakes||{};const out=[];for(const k of shuf(Object.keys(M))){const id=k.slice(2);if(k[0]==='b'){const b=BANK.find(x=>x[0]===id);if(b)out.push(Math.random()<.5?qQuick(b,R):qFix(b,R));else delete M[k]}else{const b=BUILD.find(x=>x[0]===id);if(b)out.push(qBuild(b,R));else delete M[k]}if(out.length>=10)break}save();if(!out.length)return emptyReview();qs=out}
 if(mode==='attack'){qs=[];G={mode,qs,pool:BK,i:0,score:0,run:0,bestRun:0,lives:3,end:Date.now()+60000,missed:[]};return nextAttack()}
 G={mode,qs,i:0,score:0,run:0,bestRun:0,missed:[]};ask()}
 function topbar(){const n=G.qs.length;return '<div class="bar"><button class="x" data-act="home" aria-label="Quit to home">×</button><div class="prog"><div style="width:'+Math.round(G.i/n*100)+'%"></div></div></div><div class="meta"><span>'+esc(MNAME[G.mode])+' · '+(G.i+1)+' of '+n+(G.mode!=='daily'&&ST.topic&&ST.topic!=='all'?' · '+esc(Object.fromEntries(TOPICS)[ST.topic]):'')+'</span><span>'+(G.run>1?G.run+' right in a row':'')+'</span></div>'}
@@ -356,9 +370,9 @@ record(ok,q);
 document.querySelectorAll('.op').forEach((b,j)=>{const v=q.opts[j];if(v===q.ans)b.classList.add('ok');else if(j===i)b.classList.add('no');else b.classList.add('dim');b.disabled=true});
 const sl=document.querySelector('[data-slot]');if(sl){sl.className='fill';sl.textContent=q.ans}
 const c=document.querySelector('.coach');c.innerHTML=dex(ok?1:2,72)+'<div class="bubble">'+(ok?pickLine(['Nice one.','Spot on.','Exactly right.','You got it.']):'Not quite. Here\'s why.')+'</div>';
-$('#after').innerHTML='<div class="why"><b>'+esc(TN[q.tense])+'</b>'+esc(q.why)+'</div><button class="btn btn-ink" data-act="next" style="margin-top:12px;width:100%">'+(G.i===G.qs.length-1?'See results':'Next question')+'</button>';
-$('#after').querySelector('button').focus({preventScroll:true});$('#after').scrollIntoView({behavior:'smooth',block:'nearest'})}
-function record(ok,q){ST.answered++;if(ok){ST.correct++;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else{G.run=0;G.missed.push(q)}save()}
+$('#after').innerHTML='<div class="why"><b>'+esc(TN[q.tense])+'</b>'+esc(q.why)+listen(fullText(q))+'</div><button class="btn btn-ink" data-act="next" style="margin-top:12px;width:100%">'+(G.i===G.qs.length-1?'See results':'Next question')+'</button>';
+$('#after').querySelector('[data-act=next]').focus({preventScroll:true});$('#after').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function record(ok,q){mark(q,ok);ST.answered++;if(ok){ST.correct++;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else{G.run=0;G.missed.push(q)}save()}
 const pickLine=a=>a[Math.floor(Math.random()*a.length)];
 function next(){G.i++;if(G.i>=G.qs.length)return results();ask()}
 
@@ -372,7 +386,7 @@ G.locked=true;const got=G.placed.map(ci=>q.chips[ci]);const ok=got.join(' ')===q
 $('#slots').innerHTML='<div class="typed" style="font-size:18px;line-height:28px">'+(ok?'':'<span class="bad">'+esc(got.join(' '))+'</span><br>')+'<span class="fill">'+esc(q.answer.join(' ')+q.punct)+'</span></div>';
 document.querySelectorAll('.chips button,.row2 button').forEach(b=>b.disabled=true);document.querySelector('.row2').style.display='none';document.querySelector('.chips').style.display='none';
 document.querySelector('.coach').innerHTML=dex(ok?1:2,72)+'<div class="bubble">'+(ok?pickLine(['Perfect order.','Clean sentence.','Well built.']):'Close. Compare it with mine.')+'</div>';
-$('#after').innerHTML='<div class="why"><b>'+esc(TN[q.tense])+'</b>'+esc(q.why)+'</div><button class="btn btn-ink" data-act="next" style="margin-top:12px;width:100%">'+(G.i===G.qs.length-1?'See results':'Next question')+'</button>'}
+$('#after').innerHTML='<div class="why"><b>'+esc(TN[q.tense])+'</b>'+esc(q.why)+listen(fullText(q))+'</div><button class="btn btn-ink" data-act="next" style="margin-top:12px;width:100%">'+(G.i===G.qs.length-1?'See results':'Next question')+'</button>'}
 
 /* time attack */
 function nextAttack(){const r=Math.random();const P=G.pool||BANK;const b=P[Math.floor(Math.random()*P.length)];const q=r<.6?qQuick(b,R,false):r<.8?qDetective(b,R):qFix(b,R);G.cur=q;G.locked=false;
@@ -380,7 +394,7 @@ view('<div class="bar"><button class="x" data-act="home" aria-label="Quit to hom
 tick();timer=setInterval(tick,200)}
 function tick(){const left=Math.max(0,G.end-Date.now());const s=Math.ceil(left/1000);const c=$('#clk');if(c)c.textContent='0:'+pad(s);const b=$('#tbar');if(b)b.style.width=(left/600)+'%';if(left<=0){clearInterval(timer);results()}}
 function tanswer(i){if(G.locked)return;G.locked=true;const q=G.cur,ok=q.opts[i]===q.ans;
-ST.answered++;if(ok){ST.correct++;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else{G.run=0;G.lives--;G.missed.push(q)}save();
+mark(q,ok);ST.answered++;if(ok){ST.correct++;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else{G.run=0;G.lives--;G.missed.push(q)}save();
 document.querySelectorAll('.op').forEach((b,j)=>{if(q.opts[j]===q.ans)b.classList.add('ok');else if(j===i)b.classList.add('no')});
 setTimeout(()=>{if(!G||G.mode!=='attack')return;if(G.lives<=0||Date.now()>=G.end)return results();clearInterval(timer);nextAttack()},ok?380:900)}
 
@@ -395,23 +409,25 @@ G.moves++;const [a,b]=G.open.map(j=>G.cards[j]);
 if(a.p===b.p&&a.sig!==b.sig){G.open.forEach(j=>G.done.add(j));G.open=[];if(G.done.size===12)return setTimeout(results,500);return renderMatch('ok')}
 G.busy=true;renderMatch('no');setTimeout(()=>{G.open=[];G.busy=false;renderMatch()},950)}
 
+function emptyReview(){view('<div class="bar"><button class="x" data-act="home" aria-label="Back to home">×</button><span class="h1">Mistakes</span></div><div class="coach">'+dex(1,72)+'<div class="bubble">Nothing to review right now. When you miss an answer in any game, it lands here until you get it right twice in a row.</div></div><button class="btn btn-ink" data-act="home">Back to home</button>')}
+
 /* ---------- results ---------- */
 function results(){clearInterval(timer);if(!G||G.over)return;G.over=true;const m=G.mode;ST.plays[m]=(ST.plays[m]||0)+1;let big,sub,pct,isBest=false;
 if(m==='match'){const secs=Math.round((Date.now()-G.t0)/1000);big=G.moves+'<small> moves</small>';sub='6 pairs in '+secs+' seconds';pct=G.moves<=8?1:G.moves<=11?.75:.5;if(ST.best.match==null||G.moves<ST.best.match){ST.best.match=G.moves;isBest=true}}
 else if(m==='attack'){big=G.score+'<small> correct</small>';sub='Best run: '+G.bestRun+' in a row';pct=G.score>=12?1:G.score>=7?.75:.4;if(ST.best.attack==null||G.score>ST.best.attack){ST.best.attack=G.score;isBest=true}}
-else{const n=G.qs.length;big=G.score+'<small>/'+n+'</small>';pct=G.score/n;sub=G.bestRun>1?'Best run: '+G.bestRun+' in a row':'';if(m!=='daily'&&(ST.best[m]==null||G.score>ST.best[m])){ST.best[m]=G.score;isBest=true}}
+else{const n=G.qs.length;big=G.score+'<small>/'+n+'</small>';pct=G.score/n;sub=m==='review'?(G.cleared||0)+' cleared · '+mcount()+' left to review':G.bestRun>1?'Best run: '+G.bestRun+' in a row':'';if(m!=='daily'&&m!=='review'&&(ST.best[m]==null||G.score>ST.best[m])){ST.best[m]=G.score;isBest=true}}
 let stamped=false;if(m==='daily'){const k=dkey(new Date());if(!ST.daily[k]){ST.daily[k]=Date.now();stamped=true;lastStamp=k}ST.bestStreak=Math.max(ST.bestStreak||0,streak())}
 save();
 const mood=pct>=.7?1:pct>=.4?0:2;
 const line=m==='daily'?(stamped?'Stamped. '+(streak()>1?streak()+' days in a row.':'Day one of your streak.'):'Extra practice done. Your stamp is already in.'):pct>=.9?'Excellent. You\'re ready for the meeting.':pct>=.7?'Great work. Check the ones you missed.':pct>=.4?'Good effort. One more round?':'Every expert starts here. Try again slowly.';
-const missed=(G.missed||[]).slice(0,6).map(q=>q.type==='build'?'<div class="mi paper"><div class="typed">'+esc(q.answer.join(' ')+q.punct)+'</div><div class="muted">'+esc(TN[q.tense])+'</div></div>':'<div class="mi paper"><div class="typed">'+esc(q.src[0].replace('___',q.src[1]))+'</div><div class="muted">'+esc(TN[q.tense])+'</div></div>').join('');
+const missed=(G.missed||[]).slice(0,6).map(q=>q.type==='build'?'<div class="mi paper"><div class="typed">'+esc(q.answer.join(' ')+q.punct)+'</div><div class="muted">'+esc(TN[q.tense])+'</div>'+listen(fullText(q))+'</div>':'<div class="mi paper"><div class="typed">'+esc(q.src[0].replace('___',q.src[1]))+'</div><div class="muted">'+esc(TN[q.tense])+'</div>'+listen(fullText(q))+'</div>').join('');
 view('<div class="bar"><button class="x" data-act="home" aria-label="Back to home">×</button><span class="muted">'+esc(MNAME[m])+'</span></div><section class="res">'+hugo(mood,150)+'<div class="score">'+big+'</div>'+(sub?'<div class="muted">'+esc(sub)+'</div>':'')+(isBest?'<span class="stamp" style="transform:rotate(-4deg);margin-top:6px">NEW BEST</span>':'')+'<div class="bubble" style="margin-top:10px">'+esc(line)+'</div></section>'+
 (missed?'<p class="grp">Review the ones you missed</p><div class="missed">'+missed+'</div>':'')+
 '<div class="row2"><button class="btn btn-line" data-act="home">Home</button><button class="btn btn-ink" data-act="play" data-m="'+m+'">'+(m==='daily'?'Practice again':'Play again')+'</button></div>')}
 
 /* ---------- reference & stats ---------- */
-function ref(){let g='',h='';REF.forEach(r=>{if(r.g!==g){g=r.g;h+='<p class="grp">'+esc(g)+'</p>'}h+='<div class="rc paper"><h3>'+esc(TN[r.k])+'</h3><div class="f">'+esc(r.f)+'</div><div class="sg">Signal words: '+esc(r.s)+'</div><div class="ex">'+esc(r.e)+'</div></div>'});
-view('<div class="bar"><button class="x" data-act="home" aria-label="Back to home">×</button><span class="h1">Cheat sheet</span></div><div class="coach">'+dex(0,72)+'<div class="bubble">Find the signal word, then pick the tense. That\'s the whole trick.</div></div><div class="ref">'+h+'</div><div class="paper rc" style="margin-top:4px"><h3>Status update formula</h3><div class="sg">Done, doing, will do</div><div class="ex">We have finished UAT. We are fixing two minor bugs, and we will deliver the final version next Monday.</div></div><button class="btn btn-ink" data-act="home">Back to home</button>')}
+function ref(){let g='',h='';REF.forEach(r=>{if(r.g!==g){g=r.g;h+='<p class="grp">'+esc(g)+'</p>'}h+='<div class="rc paper"><h3>'+esc(TN[r.k])+'</h3><div class="f">'+esc(r.f)+'</div><div class="sg">Signal words: '+esc(r.s)+'</div><div class="ex">'+esc(r.e)+'</div>'+listen(r.e)+'</div>'});
+view('<div class="bar"><button class="x" data-act="home" aria-label="Back to home">×</button><span class="h1">Cheat sheet</span></div><div class="coach">'+dex(0,72)+'<div class="bubble">Find the signal word, then pick the tense. That\'s the whole trick.</div></div><div class="ref">'+h+'</div><div class="paper rc" style="margin-top:4px"><h3>Status update formula</h3><div class="sg">Done, doing, will do</div><div class="ex">We have finished UAT. We are fixing two minor bugs, and we will deliver the final version next Monday.</div>'+listen('We have finished UAT. We are fixing two minor bugs, and we will deliver the final version next Monday.')+'</div><button class="btn btn-ink" data-act="home">Back to home</button>')}
 function stats(){const acc=ST.answered?Math.round(ST.correct/ST.answered*100):0;const days=Object.keys(ST.daily).length;
 view('<div class="bar"><button class="x" data-act="home" aria-label="Back to home">×</button><span class="h1">My stats</span></div><div class="st"><div class="sbox paper"><div class="v">'+streak()+'</div><div class="k">Day streak</div></div><div class="sbox paper"><div class="v">'+Math.max(ST.bestStreak||0,streak())+'</div><div class="k">Longest streak</div></div><div class="sbox paper"><div class="v">'+days+'</div><div class="k">Days clocked in</div></div><div class="sbox paper"><div class="v">'+acc+'%</div><div class="k">Accuracy, '+ST.answered+' answers</div></div></div><p class="grp">Best by game</p><div class="slist paper">'+
 MODES.map(m=>{const b=ST.best[m.id];return '<div class="r"><span>'+m.t+'</span><span class="muted">'+(b==null?'Not played':m.id==='match'?b+' moves':m.id==='attack'?b+' correct':b+'/'+m.n)+'</span></div>'}).join('')+'</div><p class="muted" style="font-size:14px;line-height:1.5">Your progress is saved in this browser only. Clearing site data resets it.</p><button class="btn btn-line" data-act="home">Back to home</button>')}
@@ -430,6 +446,7 @@ else if(a==='clear'){G.placed=[];renderBuild()}
 else if(a==='check')checkBuild();
 else if(a==='flip')flip(+b.dataset.i);
 else if(a==='topic'){ST.topic=b.dataset.t;save();home();const t=document.querySelector('.topics');if(t)t.scrollIntoView({block:'center'})}
+else if(a==='say')speak(b.dataset.t);
 else if(a==='ref')ref();
 else if(a==='stats')stats()});
 home();

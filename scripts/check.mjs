@@ -21,7 +21,19 @@ if (!BUILD) fail.push('BUILD not found'); else BUILD.forEach((b, i) => {
   if (!TENSES.includes(t)) fail.push(id + ': unknown tense ' + t);
   if (s.split(' ').includes(x)) fail.push(id + ': distractor appears in sentence');
 });
-try { JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8')); } catch (e) { fail.push('manifest.webmanifest is not valid JSON'); }
+let mf = null;
+try { mf = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8')); } catch (e) { fail.push('manifest.webmanifest is not valid JSON'); }
+if (mf) {
+  for (const k of ['name', 'short_name', 'start_url', 'display']) if (!mf[k]) fail.push('manifest missing ' + k);
+  if (!['standalone', 'fullscreen', 'minimal-ui'].includes(mf.display)) fail.push('manifest display must be standalone, fullscreen or minimal-ui');
+  for (const size of ['192x192', '512x512']) {
+    const icon = (mf.icons || []).find(i => i.sizes === size && i.type === 'image/png');
+    if (!icon) fail.push('manifest needs a ' + size + ' PNG icon');
+    else if (!existsSync('public/' + icon.src)) fail.push('icon file missing: ' + icon.src);
+  }
+}
+if (!html.includes('rel="manifest"')) fail.push('index.html does not link the manifest');
+if (!/serviceWorker[\s\S]{0,80}register\(/.test(html)) fail.push('index.html does not register the service worker');
 const sw = readFileSync('public/sw.js', 'utf8');
 for (const f of (sw.match(/'\.\/[^']+'/g) || []).map(x => x.slice(3, -1)).filter(Boolean))
   if (!existsSync('public/' + f)) fail.push('sw.js caches missing file: ' + f);
