@@ -4,9 +4,11 @@
   "description": "Tense time: English tense practice PWA",
   "scripts": {
     "check": "node scripts/check.mjs",
-    "build:vendor": "esbuild scripts/firebase-entry.js --bundle --format=esm --minify --target=es2020 --legal-comments=eof --outfile=public/vendor/firebase.js"
+    "build:vendor": "esbuild scripts/firebase-entry.js --bundle --format=esm --minify --target=es2020 --legal-comments=eof --outfile=public/vendor/firebase.js",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "esbuild": "^0.25.0",
     "firebase": "13.4.0"
   }

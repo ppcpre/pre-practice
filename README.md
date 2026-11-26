@@ -20,6 +20,12 @@ Say it needs a browser with speech recognition (Chrome on Android or desktop, Sa
 3. Build settings: framework preset **None**, build command **empty**, build output directory **`public`**.
 4. Save and deploy. Every push to `main` deploys to production; other branches get preview URLs.
 
+## Tests
+
+- `node scripts/check.mjs` — question data, PWA files and sync merge rules
+- `npm ci && npx playwright install chromium && npm run test:e2e` — end-to-end: plays every mode with correct answers, daily stamp, Mistakes, Say it (with a fake microphone), EN/TH switch and History
+- Lighthouse runs in CI with score thresholds
+
 ## Updating the app
 
 Edit files in `public/`, bump `CACHE` in `public/sw.js` (for example `tensetime-v3`) so installed copies refresh, run `node scripts/check.mjs`, then push. The Lighthouse report is attached to each CI run as an artifact.

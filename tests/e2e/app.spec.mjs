@@ -1,0 +1,148 @@
+import { test, expect } from '@playwright/test';
+import { fresh, openMode, answerRight, answerWrong, questionCount, findBank, SIG, TN } from './helpers.mjs';
+
+let errors;
+test.beforeEach(async ({ page }) => {
+  errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+});
+test.afterEach(() => expect(errors, 'page errors').toEqual([]));
+
+const seenAll = { seen: Object.fromEntries(['daily', 'review', 'quick', 'smart', 'detective', 'listen', 'speak', 'match', 'fix', 'builder', 'attack'].map((m) => [m, 1])) };
+
+test('home screen shows the time card and every game folder', async ({ page }) => {
+  await fresh(page);
+  await expect(page.locator('.tc .tcr')).toHaveCount(7);
+  await expect(page.locator('.fold')).toHaveCount(10);
+  await expect(page.locator('.fold .fart')).toHaveCount(10);
+  await expect(page.locator('[data-act=daily]')).toBeVisible();
+});
+
+test('how to play appears once per mode', async ({ page }) => {
+  await fresh(page);
+  await page.click('[data-m=quick]');
+  await expect(page.locator('.howto')).toBeVisible();
+  await page.click('[data-act=go]');
+  await expect(page.locator('#sent')).toBeVisible();
+  await page.click('[data-act=home]');
+  await page.click('[data-m=quick]');
+  await expect(page.locator('.howto')).toHaveCount(0);
+});
+
+for (const mode of ['quick', 'detective', 'fix', 'smart', 'listen', 'builder']) {
+  test(`${mode}: all correct answers give a full score`, async ({ page }) => {
+    await fresh(page, seenAll);
+    await openMode(page, mode);
+    const n = await questionCount(page);
+    for (let i = 0; i < n; i++) {
+      await answerRight(page);
+      await expect(page.locator('.why')).toBeVisible();
+      await page.click('[data-act=next]');
+    }
+    await expect(page.locator('.score')).toHaveText(`${n}/${n}`);
+  });
+}
+
+test('signal match: solving every pair finishes the board', async ({ page }) => {
+  await fresh(page, seenAll);
+  await openMode(page, 'match');
+  const cards = page.locator('[data-act=flip]');
+  const faces = [];
+  // Reveal all 12 faces by flipping neighbours in pairs.
+  for (let i = 0; i < 12; i += 2) {
+    await cards.nth(i).click();
+    await cards.nth(i + 1).click();
+    faces[i] = await cards.nth(i).innerText();
+    faces[i + 1] = await cards.nth(i + 1).innerText();
+    await page.waitForTimeout(1050);
+  }
+  const tenseOf = (t) => Object.keys(TN).find((k) => TN[k] === t) || Object.keys(SIG).find((k) => SIG[k].includes(t));
+  const isName = (t) => Object.values(TN).includes(t);
+  for (let i = 0; i < 12; i++) {
+    if (await cards.nth(i).evaluate((el) => el.classList.contains('done'))) continue;
+    const j = faces.findIndex((f, k) => k !== i && tenseOf(f) === tenseOf(faces[i]) && isName(f) !== isName(faces[i]));
+    await cards.nth(i).click();
+    await cards.nth(j).click();
+  }
+  await expect(page.locator('.score')).toBeVisible();
+});
+
+test('time attack ends after three wrong answers', async ({ page }) => {
+  await fresh(page, seenAll);
+  await openMode(page, 'attack');
+  for (let i = 0; i < 3; i++) {
+    const q = findBank(await page.innerText('.card'));
+    const opts = await page.locator('[data-act=tans] span').allInnerTexts();
+    const right = opts.includes(q[1]) ? q[1] : TN[q[3]];
+    await page.click(`[data-act=tans][data-i="${opts.findIndex((o) => o !== right)}"]`);
+    await page.waitForTimeout(1000);
+  }
+  await expect(page.locator('.score')).toBeVisible();
+});
+
+test('daily practice stamps today and starts a streak', async ({ page }) => {
+  await fresh(page, seenAll);
+  await page.click('[data-act=daily]');
+  for (let i = 0; i < 5; i++) { await answerRight(page); await page.click('[data-act=next]'); }
+  await expect(page.locator('.score')).toHaveText('5/5');
+  await page.click('[data-act=home]');
+  await expect(page.locator('.tcr.today .stamp')).toBeVisible();
+  await expect(page.locator('.tch')).toContainText('1 day in a row');
+});
+
+test('mistakes are saved and clear after two correct answers', async ({ page }) => {
+  await fresh(page, seenAll);
+  await openMode(page, 'quick');
+  await answerWrong(page);
+  await page.click('[data-act=home]');
+  await expect(page.locator('[data-m=review] .fcount')).toHaveText('1');
+  for (let round = 0; round < 2; round++) {
+    await page.click('[data-m=review]');
+    await answerRight(page);
+    await page.click('[data-act=next]');
+    await page.click('[data-act=home]');
+  }
+  await expect(page.locator('[data-m=review] .fcount')).toHaveCount(0);
+});
+
+test('say it: a matching transcript passes, a partial one shows red words', async ({ page }) => {
+  await fresh(page, seenAll);
+  await openMode(page, 'speak');
+  const text = (await page.innerText('#sent')).trim();
+  await page.evaluate((t) => { window.__say = t; }, text);
+  await page.click('[data-act=mic]');
+  await expect(page.locator('.why b')).toContainText('100%');
+  await page.click('[data-act=next]');
+  const words = (await page.innerText('#sent')).trim().split(' ');
+  await page.evaluate((t) => { window.__say = t; }, words.slice(0, 1).join(' '));
+  await page.click('[data-act=mic]');
+  await expect(page.locator('.w-miss').first()).toBeVisible();
+});
+
+test('language switch translates the interface and is remembered', async ({ page }) => {
+  await fresh(page);
+  await page.click('[data-act=lang][data-l=th]');
+  await expect(page.locator('.tch b')).toHaveText('บัตรตอกเวลา');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'th');
+  await page.reload();
+  await expect(page.locator('.tch b')).toHaveText('บัตรตอกเวลา');
+  await page.click('[data-m=quick]');
+  await expect(page.locator('.steps')).toContainText('คำใบ้');
+  await page.click('[data-act=go]');
+  await answerRight(page);
+  await expect(page.locator('.why')).toContainText('ใช้');
+  await page.click('[data-act=home]');
+  await page.click('[data-act=lang][data-l=en]');
+  await expect(page.locator('.tch b')).toHaveText('Time card');
+});
+
+test('history lists played rounds and tense accuracy', async ({ page }) => {
+  await fresh(page, seenAll);
+  await openMode(page, 'quick');
+  for (let i = 0; i < 10; i++) { await answerRight(page); await page.click('[data-act=next]'); }
+  await page.click('[data-act=home]');
+  await page.click('[data-act=history]');
+  await expect(page.locator('.hr')).toHaveCount(1);
+  await expect(page.locator('.hr')).toContainText('10/10');
+  await expect(page.locator('.tb')).toHaveCount(7);
+});

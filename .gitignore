@@ -3,3 +3,5 @@
 .wrangler/
 lighthouse-report/
 node_modules/
+test-results/
+playwright-report/
