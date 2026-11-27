@@ -271,3 +271,45 @@ test('status update: needs done, doing and next', async ({ page }) => {
   await expect(page.locator('.ckl .okk')).toHaveCount(3);
   await expect(page.locator('.why.is-ok')).toBeVisible();
 });
+
+test('mic test shows capabilities and what the browser heard', async ({ page }) => {
+  await fresh(page, seenAll);
+  await page.click('[data-m=speaking]');
+  await page.click('[data-act=mictest]');
+  await expect(page.locator('.mtr')).toHaveCount(7);
+  await page.evaluate(() => { window.__say = 'we deployed the fix yesterday'; });
+  await page.click('[data-act=mtgo]');
+  await expect(page.locator('.mtf b')).toHaveText('we deployed the fix yesterday');
+  await page.click('[data-act=mtcopy]');
+  await expect(page.locator('#mtcopied')).not.toBeEmpty();
+});
+
+test('privacy page is linked and loads', async ({ page }) => {
+  await fresh(page);
+  await page.click('a[href="privacy.html"]');
+  await expect(page.locator('h1')).toHaveText('Privacy');
+  await expect(page.locator('body')).toContainText('does not record or keep your voice');
+});
+
+test('Firebase SDK is not downloaded until it can be needed', async ({ page }) => {
+  const fetched = [];
+  page.on('request', (r) => { if (r.url().includes('vendor/firebase.js')) fetched.push(Date.now()); });
+  await fresh(page);
+  await page.waitForTimeout(3000);
+  expect(fetched, 'no config: never loaded').toHaveLength(0);
+});
+
+test.describe('with Firebase configured', () => {
+  // Requests made by the service worker can't be intercepted, so keep it out of these tests.
+  test.use({ serviceWorkers: 'block' });
+test('the SDK loads after the page is idle and sign-in appears at once', async ({ page }) => {
+  await page.route('**/firebase-config.js', (r) => r.fulfill({ contentType: 'application/javascript', body: 'window.FIREBASE_CONFIG={apiKey:"k",authDomain:"demo.firebaseapp.com",projectId:"demo",appId:"1"};' }));
+  let loadedAt = 0;
+  page.on('request', (r) => { if (r.url().includes('vendor/firebase.js')) loadedAt = Date.now(); });
+  await fresh(page);
+  const shownAt = Date.now();
+  await expect(page.locator('[data-act=signin]')).toBeVisible();
+  await expect.poll(() => loadedAt, { timeout: 8000 }).toBeGreaterThan(0);
+  expect(loadedAt).toBeGreaterThanOrEqual(shownAt - 50);
+});
+});
