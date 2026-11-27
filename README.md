@@ -2,9 +2,9 @@
 
 English tense practice for the workday, with Hugo and Dex. Static PWA, no build step.
 
-Modes: Daily practice, Mistakes review, Quick quiz, Smart practice (weighted toward weak tenses), Tense detective, Listen and choose (text-to-speech), Signal match, Say it (speech recognition), Fix it, Sentence builder, Time attack.
+Modes: Daily practice, Mistakes review, Quick quiz, Smart practice (weighted toward weak tenses), Tense detective, Listen and choose (text-to-speech), Signal match, Speaking (Say it, Fill and say, Shadowing, Answer the question, Status update), Fix it, Sentence builder, Time attack.
 
-Say it needs a browser with speech recognition (Chrome on Android or desktop, Safari on iOS) and microphone access over HTTPS.
+Speaking drills need a browser with speech recognition (Chrome on Android or desktop, Safari on iOS) and microphone access over HTTPS.
 
 ## Layout
 

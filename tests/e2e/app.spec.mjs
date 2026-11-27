@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => expect(errors, 'page errors').toEqual([]));
 
-const seenAll = { seen: Object.fromEntries(['daily', 'review', 'quick', 'smart', 'detective', 'listen', 'speak', 'match', 'fix', 'builder', 'attack'].map((m) => [m, 1])) };
+const seenAll = { seen: Object.fromEntries(['daily', 'review', 'quick', 'smart', 'detective', 'listen', 'speak', 'fillsay', 'shadow', 'answer', 'status', 'match', 'fix', 'builder', 'attack'].map((m) => [m, 1])) };
 
 test('home screen shows the time card and every game folder', async ({ page }) => {
   await fresh(page);
@@ -107,11 +107,12 @@ test('mistakes are saved and clear after two correct answers', async ({ page }) 
 
 test('say it: a matching transcript passes, a partial one shows red words', async ({ page }) => {
   await fresh(page, seenAll);
+  await page.click('[data-m=speaking]');
   await openMode(page, 'speak');
   const text = (await page.innerText('#sent')).trim();
   await page.evaluate((t) => { window.__say = t; }, text);
   await page.click('[data-act=mic]');
-  await expect(page.locator('.why b')).toContainText('100%');
+  await expect(page.locator('.why .verdict')).toContainText('100%');
   await page.click('[data-act=next]');
   const words = (await page.innerText('#sent')).trim().split(' ');
   await page.evaluate((t) => { window.__say = t; }, words.slice(0, 1).join(' '));
@@ -206,4 +207,67 @@ test('answer feedback is clearly green for right and red for wrong', async ({ pa
   await expect(page.locator('.op.ok b')).toHaveText('✓');
   await expect(page.locator('.why.is-no')).toBeVisible();
   await expect(page.locator('.why')).not.toHaveCSS('text-decoration-line', 'line-through');
+});
+
+const say = (page, t) => page.evaluate((x) => { window.__say = x; }, t);
+
+test('speaking hub lists five drills', async ({ page }) => {
+  await fresh(page, seenAll);
+  await page.click('[data-m=speaking]');
+  await expect(page.locator('.hubc')).toHaveCount(5);
+  await expect(page.locator('.hubc .fart')).toHaveCount(5);
+});
+
+test('fill and say: right verb passes, wrong verb fails', async ({ page }) => {
+  await fresh(page, seenAll);
+  await page.click('[data-m=speaking]');
+  await openMode(page, 'fillsay');
+  const item = findBank(await page.innerText('#sent'));
+  const wrongSentence = item[0].replace('___', item[2][0]).replace(/^[AB]: /, '');
+  await say(page, wrongSentence);
+  await page.click('[data-act=mic]');
+  await expect(page.locator('.why.is-no')).toContainText(item[1]);
+  await say(page, item[0].replace('___', item[1]).replace(/^[AB]: /, ''));
+  await page.click('[data-act=mic]');
+  await expect(page.locator('.why.is-ok')).toBeVisible();
+});
+
+test('shadowing: repeating what was played passes', async ({ page }) => {
+  await fresh(page, seenAll);
+  await page.click('[data-m=speaking]');
+  await openMode(page, 'shadow');
+  await expect(page.locator('.aud')).toBeVisible();
+  const heard = await page.evaluate(() => window.__spoken.at(-1));
+  expect(heard.length).toBeGreaterThan(10);
+  await say(page, heard);
+  await page.click('[data-act=mic]');
+  await expect(page.locator('.why.is-ok')).toContainText('100%');
+});
+
+test('answer the question: wrong tense fails, example answer passes', async ({ page }) => {
+  await fresh(page, seenAll);
+  await page.click('[data-m=speaking]');
+  await openMode(page, 'answer');
+  await say(page, 'hello there');
+  await page.click('[data-act=mic]');
+  await expect(page.locator('.why.is-no')).toBeVisible();
+  const example = (await page.innerText('.why .ex2')).replace(/^Example:\s*/, '');
+  await say(page, example);
+  await page.click('[data-act=mic]');
+  await expect(page.locator('.why.is-ok')).toBeVisible();
+});
+
+test('status update: needs done, doing and next', async ({ page }) => {
+  await fresh(page, seenAll);
+  await page.click('[data-m=speaking]');
+  await openMode(page, 'status');
+  await say(page, 'We have finished the design.');
+  await page.click('[data-act=mic]');
+  await expect(page.locator('.ckl .okk')).toHaveCount(1);
+  await expect(page.locator('.ckl .nok')).toHaveCount(2);
+  const example = (await page.innerText('.why .ex2')).replace(/^Example:\s*/, '');
+  await say(page, example);
+  await page.click('[data-act=mic]');
+  await expect(page.locator('.ckl .okk')).toHaveCount(3);
+  await expect(page.locator('.why.is-ok')).toBeVisible();
 });

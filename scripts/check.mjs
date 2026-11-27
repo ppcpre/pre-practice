@@ -70,5 +70,24 @@ if (!msrc) fail.push('merge() not found'); else {
   t(m.history.map(h => h.id).join() === '3,2,1', 'history order and de-duplication');
   t(JSON.stringify(merge(m, m)) === JSON.stringify(m), 'idempotent');
 }
+// Speaking patterns: example answers must pass, wrong tenses must fail
+{
+  const g = (n) => { const m = js.match(new RegExp('const ' + n + '=(.*?);\\n')); return m ? m[1] : null; };
+  const names = ['PPV', 'RE_DONE', 'RE_DOING', 'RE_NEXT', 'RE_WILL', 'RE_GT', 'RE_PAST', 'NO_PERF'];
+  if (names.some((n) => !g(n))) fail.push('speaking regex constants not found');
+  else {
+    const env = new Function(names.map((n) => 'const ' + n + '=' + g(n) + ';').join('') + 'return {' + names.join(',') + ', A:' + js.match(/const ANSWERS=(\[[\s\S]*?\n\]);/)[1] + '};')();
+    const normA = (t) => ' ' + t.toLowerCase().replace(/[’]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+    const pass = (a, t) => { const h = normA(t); return a.re.every((r) => r.test(h)) && !(a.not && a.not.test(h)); };
+    const wrong = { pp: 'yes i send it every day', pa: 'i have fixed two bugs', pc: 'i work on the payment page', wi: 'i sent the notes', gt: 'i started the testing phase', ps: 'we deployed last week', ppc: 'we wait for two weeks' };
+    for (const a of env.A) {
+      if (!pass(a, a.m) || !pass(a, a.m.toLowerCase().replace(/[.,!?]/g, ''))) fail.push('answer: example fails its own check: ' + a.q);
+      if (pass(a, wrong[a.t])) fail.push('answer: wrong tense passes: ' + a.q);
+    }
+    const h = normA("we've finished the design we're building the form and we'll launch friday");
+    if (!(env.RE_DONE.test(h) && env.RE_DOING.test(h) && env.RE_NEXT.test(h))) fail.push('status: contracted update not recognised');
+    if (env.RE_DONE.test(normA('we finished it')) || env.RE_DOING.test(normA('we build it')) || env.RE_NEXT.test(normA('we launch friday'))) fail.push('status: wrong tenses recognised');
+  }
+}
 if (fail.length) { console.error('Checks failed:\n- ' + fail.join('\n- ')); process.exit(1); }
 console.log(`All checks passed: ${BANK.length} fill-in questions, ${BUILD.length} builder sentences.`);

@@ -62,6 +62,15 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outlin
 .lvl{display:flex;gap:4px;flex-shrink:0}
 .fr{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;margin:-6px -4px -8px 0}
 .fart{display:block}
+.hub{display:flex;flex-direction:column;gap:10px}
+.hubc{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;border-radius:14px;width:100%;min-height:76px}
+.hubt{display:flex;flex-direction:column;gap:2px;font-size:15px;line-height:1.35}.hubt b{font-size:17px}.hubb{font-size:13px}
+.qlbl{font-size:13px;color:var(--ink2);margin-bottom:4px}
+.stl{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:8px;font-size:16px}
+.stk{display:inline-block;min-width:74px;font-weight:700;font-size:13px;color:var(--ink2)}
+.ckl{list-style:none;padding:0;margin:4px 0 8px;display:flex;flex-direction:column;gap:4px;font-weight:500}
+.ckl .okk{color:var(--okink)}.ckl .nok{color:var(--noink)}.ckl .muted{display:inline;margin:0;font-weight:400}
+.ex2{font-family:'Courier Prime',monospace;font-size:15px;line-height:1.45;margin-top:4px}
 .shareimg{display:block;width:100%;border-radius:12px;box-shadow:0 1px 0 var(--shadow)}
 .howto{display:flex;flex-direction:column;gap:12px}
 .steps{margin:0;padding-left:22px;font-size:17px;line-height:1.5;display:flex;flex-direction:column;gap:6px}
@@ -376,7 +385,7 @@ const MODES=[
 {id:'smart',t:'Smart practice',s:'More questions on the tenses you miss most',tab:'Coach',lv:2,n:10,f:'f3',x:46},
 {id:'detective',t:'Tense detective',s:'Name the tense in a sentence',tab:'Read',lv:1,n:10,f:'f2',x:30},
 {id:'listen',t:'Listen and choose',s:'Hear a sentence, pick the verb you heard',tab:'Listen',lv:2,n:10,f:'f1',x:12},
-{id:'speak',t:'Say it',s:'Read a sentence aloud and check your speaking',tab:'Speak',lv:2,n:8,f:'f2',x:62},
+{id:'speaking',t:'Speaking',s:'Read, repeat, answer and report out loud',tab:'Speak',lv:2,n:0,f:'f2',x:62},
 {id:'match',t:'Signal match',s:'Pair signal words with their tense',tab:'Memory',lv:2,n:6,f:'f1',x:58},
 {id:'fix',t:'Fix it',s:"Correct a colleague's sentence",tab:'Edit',lv:2,n:10,f:'f2',x:8},
 {id:'builder',t:'Sentence builder',s:'Put the words in order',tab:'Write',lv:3,n:8,f:'f3',x:40},
@@ -447,6 +456,11 @@ fix:()=>sdex(0)+arm('M84 102 Q100 96 112 88',6)+'<rect x="108" y="48" width="44"
 builder:()=>shugo(3)+sthink+arm('M84 100 Q98 96 108 98',6)+'<rect x="106" y="94" width="22" height="18" rx="3" fill="'+SO+'" '+SK(2.5)+'/><rect x="128" y="94" width="24" height="18" rx="3" fill="'+SY+'" '+SK(2.5)+'/><rect x="116" y="74" width="26" height="18" rx="3" fill="#BFD7FF" '+SK(2.5)+'/><rect x="124" y="52" width="22" height="18" rx="3" fill="'+SP+'" '+SK(2.5)+' transform="rotate(12 135 61)"/>',
 attack:()=>shugo(1)+arm('M84 100 Q98 90 104 80',6)+'<circle cx="126" cy="76" r="22" fill="'+SP+'" '+SK(3)+'/><rect x="121" y="48" width="10" height="7" rx="2" fill="'+K+'"/><path d="M126 76 L126 62 M126 76 L136 82" '+SK(3)+'/><path d="M100 56 L92 50 M98 66 L90 64" stroke="'+SO+'" stroke-width="3" stroke-linecap="round"/>'+sstar
 };
+SCENE.speaking=SCENE.speak;
+SCENE.fillsay=()=>shugo(3)+sthink+arm('M84 100 Q92 88 88 78',6)+'<rect x="80" y="62" width="14" height="22" rx="7" fill="#4A5675" '+SK(2.5)+'/><path d="M87 84 L87 96" '+SK(3)+'/><rect x="104" y="58" width="52" height="40" rx="4" fill="'+SP+'" '+SK(2.5)+'/><path d="M112 72 L126 72" '+SK(2.2)+'/><path d="M130 72 L148 72" stroke="'+SO+'" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 3"/><path d="M112 86 L148 86" '+SK(2.2)+'/>';
+SCENE.shadow=()=>sdex(0)+'<path d="M24 54 Q24 14 58 14 Q92 14 92 54" fill="none" '+SK(4)+'/><rect x="16" y="46" width="14" height="22" rx="6" fill="'+SO+'" '+SK(2.5)+'/><rect x="86" y="46" width="14" height="22" rx="6" fill="'+SO+'" '+SK(2.5)+'/><rect x="112" y="44" width="40" height="24" rx="10" fill="'+SP+'" '+SK(2.5)+'/><path d="M120 56 l4 -4 4 4 4 -4 4 4 4 -4" fill="none" stroke="'+TIE+'" stroke-width="2.5" stroke-linecap="round"/><path d="M112 84 Q120 92 112 100 M122 78 Q134 92 122 106" fill="none" stroke="'+SO+'" stroke-width="3" stroke-linecap="round"/>';
+SCENE.answer=()=>shugo(0)+arm('M84 100 Q92 88 88 78',6)+'<rect x="80" y="62" width="14" height="22" rx="7" fill="#4A5675" '+SK(2.5)+'/><path d="M87 84 L87 96" '+SK(3)+'/><rect x="108" y="30" width="44" height="34" rx="12" fill="'+SY+'" '+SK(2.5)+'/><path d="M124 40 Q124 34 130 34 Q136 34 136 40 Q136 44 130 46 L130 50" fill="none" '+SK(2.6)+'/><circle cx="130" cy="56" r="1.8" fill="'+K+'"/><path d="M116 64 L112 72 L124 64" fill="'+SY+'" '+SK(2.2)+'/>';
+SCENE.status=()=>sdex(1)+arm('M84 102 Q98 96 106 90',6)+'<rect x="104" y="42" width="50" height="58" rx="4" fill="'+SP+'" '+SK(2.5)+'/><path d="M112 56 l3 3 6 -6" fill="none" stroke="#1E8E4F" stroke-width="3" stroke-linecap="round"/><path d="M126 56 L146 56" '+SK(2.2)+'/><circle cx="116" cy="72" r="4" fill="none" stroke="'+SO+'" stroke-width="2.5"/><path d="M126 72 L146 72" '+SK(2.2)+'/><path d="M111 88 L121 88 M118 84 l4 4 -4 4" fill="none" stroke="'+TIE+'" stroke-width="2.5" stroke-linecap="round"/><path d="M126 88 L146 88" '+SK(2.2)+'/>'+sstar;
 const art=id=>SCENE[id]?'<svg class="fart" width="76" height="58" viewBox="0 0 164 124" aria-hidden="true" focusable="false">'+SCENE[id]()+'</svg>':'';
 
 /* ---------- how to play (first time per mode) ---------- */
@@ -459,6 +473,10 @@ smart:{s:['Questions focus on the tenses you miss most.','The more you play, the
 detective:{s:['The verb is underlined. Choose which tense it is.','Find the signal word first.'],ex:['We <u>have been fixing</u> this bug for two days.','Present perfect continuous']},
 listen:{s:['Tap Play and listen. The sentence stays hidden.','Pick the verb you heard. Tap Slower if you need it.'],ex:null},
 match:{s:['Flip two cards at a time.','Match each signal word with its tense in as few moves as you can.'],ex:['already','Present perfect']},
+fillsay:{s:['The sentence has a gap. Don\'t write anything.','Say the whole sentence out loud with the right verb.','The verb must be right, and 70% of the words clear.'],ex:['We ___ the fix <span class="hl">yesterday</span>.','"We deployed the fix yesterday."']},
+shadow:{s:['Tap Play and listen. The sentence stays hidden.','Say exactly what you heard, at the same speed.','80% of the words matched passes.'],ex:null},
+answer:{s:['Your colleague asks a question. You\'ll hear it too.','Answer out loud in a full sentence, in the tense the question needs.','You\'ll see an example answer after each try.'],ex:['Have you sent the report yet?','"Yes, I have already sent it."']},
+status:{s:['You get a work situation with three notes: done, doing, next.','Give your update in 2 or 3 sentences. Tap the mic again when you finish.','Pass by using all three: have + V3, am/is/are + V-ing, and will or going to.'],ex:['Done: homepage · Doing: contact form · Next: launch Friday','"We have finished the homepage. We are building the contact form, and we will launch on Friday."']},
 speak:{s:['Tap the mic and read the sentence aloud.','Red words weren\'t clear. 80% or more passes.','Your browser will ask to use the microphone.'],ex:null},
 fix:{s:['The red words are wrong.','Choose the correct form to replace them.'],ex:['We <span class="flag">have deployed</span> it yesterday.','deployed']},
 builder:{s:['Tap words to build the sentence in order.','One extra word doesn\'t belong. Leave it out.'],ex:['We · have · completed · Phase 1','We have completed Phase 1.']},
@@ -480,10 +498,10 @@ function qBuild(b,r){const [s,p,x,t]=b;const words=s.split(' ');return{type:'bui
 const tx=(en,th)=>ST.lang==='th'?th:en;
 const TTH={all:'ทุกหัวข้อ',meet:'ประชุม',mail:'อีเมล',ops:'DevOps',pres:'นำเสนองาน'};
 const topicName=k=>tx(Object.fromEntries(TOPICS)[k]||'',TTH[k]||'');
-const MTH={quick:['เติมคำกริยาให้ถูกต้อง','วอร์มอัพ'],smart:['เน้นโจทย์ tense ที่คุณพลาดบ่อย','โค้ช'],detective:['บอกว่าประโยคใช้ tense อะไร','อ่าน'],listen:['ฟังประโยค แล้วเลือกคำกริยาที่ได้ยิน','ฟัง'],speak:['อ่านออกเสียง แล้วเช็กการพูด','พูด'],match:['จับคู่คำบอกเวลากับ tense','ความจำ'],fix:['แก้ประโยคที่ผิดของเพื่อนร่วมงาน','แก้'],builder:['เรียงคำให้เป็นประโยค','เขียน'],attack:['60 วินาที มี 3 ชีวิต','เร็ว']};
+const MTH={quick:['เติมคำกริยาให้ถูกต้อง','วอร์มอัพ'],smart:['เน้นโจทย์ tense ที่คุณพลาดบ่อย','โค้ช'],detective:['บอกว่าประโยคใช้ tense อะไร','อ่าน'],listen:['ฟังประโยค แล้วเลือกคำกริยาที่ได้ยิน','ฟัง'],speaking:['อ่าน พูดตาม ตอบ และรายงานออกเสียง','พูด'],speak:['อ่านออกเสียง แล้วเช็กการพูด','พูด'],match:['จับคู่คำบอกเวลากับ tense','ความจำ'],fix:['แก้ประโยคที่ผิดของเพื่อนร่วมงาน','แก้'],builder:['เรียงคำให้เป็นประโยค','เขียน'],attack:['60 วินาที มี 3 ชีวิต','เร็ว']};
 const GTH={'Now':'ปัจจุบัน','Finished past':'อดีตที่จบแล้ว','Past connected to now':'อดีตที่ยังเกี่ยวกับตอนนี้','Future':'อนาคต'};
 const RTH={wi:'ตัดสินใจตอนพูด สัญญา เสนอช่วย',gt:'แผนที่ตัดสินใจแล้ว หรือมีหลักฐานชัดเจน'};
-const HTH={daily:['ตอบ 5 ข้อคละกัน วันละครั้ง','ทำเสร็จจะได้ตราประทับในบัตรตอกเวลา','ถ้าขาดไปหนึ่งวัน streak จะเริ่มใหม่'],review:['ข้อที่ตอบผิดในทุกเกมจะเก็บไว้ที่นี่','ตอบถูก 2 ครั้งติดกันเพื่อเคลียร์ข้อนั้น','ข้อที่เคลียร์แล้วจะกลับมาให้ทวนอีกครั้งหลัง 3 วันและ 7 วัน จะได้จำได้นาน'],quick:['อ่านประโยคแล้วเลือกคำกริยาที่เหมาะกับช่องว่าง','คำที่ไฮไลต์คือคำใบ้'],smart:['โจทย์จะเน้น tense ที่คุณพลาดบ่อย','ยิ่งเล่นมาก ยิ่งเลือกโจทย์ได้ตรงขึ้น'],detective:['คำกริยาถูกขีดเส้นใต้ไว้ เลือกว่าเป็น tense อะไร','หาคำบอกเวลาก่อน'],listen:['กด Play แล้วฟัง ประโยคจะถูกซ่อนไว้','เลือกคำกริยาที่ได้ยิน กดช้าลงได้ถ้าต้องการ'],match:['เปิดการ์ดทีละ 2 ใบ','จับคู่คำบอกเวลากับ tense ให้ใช้จำนวนครั้งน้อยที่สุด'],speak:['แตะไมค์แล้วอ่านประโยคออกเสียง','คำสีแดงคือคำที่ยังไม่ชัด ตรง 80% ขึ้นไปถือว่าผ่าน','เบราว์เซอร์จะขออนุญาตใช้ไมค์'],fix:['คำสีแดงคือคำที่ผิด','เลือกรูปที่ถูกต้องมาแทน'],builder:['แตะคำเพื่อเรียงเป็นประโยค','มีคำเกินมา 1 คำ ไม่ต้องใช้'],attack:['ตอบให้ได้มากที่สุดใน 60 วินาที','ตอบผิด 3 ครั้ง รอบนั้นจะจบ']};
+const HTH={daily:['ตอบ 5 ข้อคละกัน วันละครั้ง','ทำเสร็จจะได้ตราประทับในบัตรตอกเวลา','ถ้าขาดไปหนึ่งวัน streak จะเริ่มใหม่'],review:['ข้อที่ตอบผิดในทุกเกมจะเก็บไว้ที่นี่','ตอบถูก 2 ครั้งติดกันเพื่อเคลียร์ข้อนั้น','ข้อที่เคลียร์แล้วจะกลับมาให้ทวนอีกครั้งหลัง 3 วันและ 7 วัน จะได้จำได้นาน'],quick:['อ่านประโยคแล้วเลือกคำกริยาที่เหมาะกับช่องว่าง','คำที่ไฮไลต์คือคำใบ้'],smart:['โจทย์จะเน้น tense ที่คุณพลาดบ่อย','ยิ่งเล่นมาก ยิ่งเลือกโจทย์ได้ตรงขึ้น'],detective:['คำกริยาถูกขีดเส้นใต้ไว้ เลือกว่าเป็น tense อะไร','หาคำบอกเวลาก่อน'],listen:['กด Play แล้วฟัง ประโยคจะถูกซ่อนไว้','เลือกคำกริยาที่ได้ยิน กดช้าลงได้ถ้าต้องการ'],match:['เปิดการ์ดทีละ 2 ใบ','จับคู่คำบอกเวลากับ tense ให้ใช้จำนวนครั้งน้อยที่สุด'],fillsay:['ประโยคมีช่องว่าง ไม่ต้องพิมพ์อะไร','พูดทั้งประโยคออกเสียง พร้อมคำกริยาที่ถูก','คำกริยาต้องถูก และพูดชัด 70% ขึ้นไป'],shadow:['กด Play แล้วฟัง ประโยคจะถูกซ่อนไว้','พูดตามให้เหมือนที่ได้ยิน ด้วยความเร็วใกล้เคียงกัน','ตรงกัน 80% ขึ้นไปถือว่าผ่าน'],answer:['เพื่อนร่วมงานจะถามคำถาม มีเสียงอ่านให้ด้วย','ตอบออกเสียงเป็นประโยคเต็ม ใช้ tense ให้ตรงกับคำถาม','ทุกครั้งที่ตอบ จะมีตัวอย่างคำตอบให้ดู'],status:['จะได้สถานการณ์งานพร้อมโน้ต 3 ข้อ: เสร็จแล้ว กำลังทำ จะทำ','รายงานสั้นๆ 2–3 ประโยค พูดจบแล้วแตะไมค์อีกครั้ง','ผ่านเมื่อใช้ครบ 3 แบบ: have + V3, am/is/are + V-ing และ will หรือ going to'],speak:['แตะไมค์แล้วอ่านประโยคออกเสียง','คำสีแดงคือคำที่ยังไม่ชัด ตรง 80% ขึ้นไปถือว่าผ่าน','เบราว์เซอร์จะขออนุญาตใช้ไมค์'],fix:['คำสีแดงคือคำที่ผิด','เลือกรูปที่ถูกต้องมาแทน'],builder:['แตะคำเพื่อเรียงเป็นประโยค','มีคำเกินมา 1 คำ ไม่ต้องใช้'],attack:['ตอบให้ได้มากที่สุดใน 60 วินาที','ตอบผิด 3 ครั้ง รอบนั้นจะจบ']};
 const THR={ps:'บอกกิจวัตร ความจริง หรือตารางเวลา ใช้ V1 (ประธานเอกพจน์เติม s)',pc:'บอกว่ากำลังทำอยู่ตอนนี้หรือช่วงนี้ หรือนัดที่ตกลงแล้ว ใช้ is/am/are + V-ing',pa:'เหตุการณ์จบแล้วในอดีต มีเวลาชัดเจน ใช้ V2 (ห้ามใช้ have + V3 กับเวลาที่จบแล้ว)',pp:'ทำเสร็จแล้วโดยไม่บอกเวลา หรือผลยังเกี่ยวกับตอนนี้ ใช้ have/has + V3',ppc:'ทำต่อเนื่องมาถึงตอนนี้และยังไม่จบ ใช้ have/has been + V-ing',wi:'ตัดสินใจตอนพูด สัญญา หรือเสนอช่วย ใช้ will + V1',gt:'แผนที่ตัดสินใจไว้แล้ว หรือมีหลักฐานว่าจะเกิด ใช้ be going to + V1'};
 function whyText(q){if(ST.lang!=='th')return q.why;if(q.type==='build')return 'ลำดับที่ถูก: '+q.answer.join(' ')+q.punct+' · '+THR[q.tense];const sig=q.src&&q.src[4];return (sig?'"'+sig+'" เป็นคำใบ้ → ':'')+THR[q.tense]}
 function setLang(l){ST.lang=l;save();document.documentElement.lang=l;if(CUR==='stats')stats(true);else if(CUR==='history')historyView(true);else if(CUR==='ref')ref();else home(true)}
@@ -534,7 +552,7 @@ const GICON='<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">
 /* ---------- state ---------- */
 let G=null,timer=null,lastStamp=null;
 const app=$('#app');
-function view(h,keep){clearInterval(timer);timer=null;if(typeof REC!=='undefined'&&REC&&!(G&&G.mode==='speak')){try{REC.abort()}catch(e){}REC=null}app.innerHTML=h;if(!keep)window.scrollTo(0,0)}
+function view(h,keep){clearInterval(timer);timer=null;if(typeof REC!=='undefined'&&REC&&!(G&&G.qs&&G.qs[G.i]&&SPKT.has(G.qs[G.i].type))){try{REC.abort()}catch(e){}REC=null}app.innerHTML=h;if(!keep)window.scrollTo(0,0)}
 
 /* ---------- home ---------- */
 function greet(){const h=new Date().getHours();return h<12?tx('Morning','อรุณสวัสดิ์'):h<18?tx('Afternoon','สวัสดีตอนบ่าย'):tx('Evening','สวัสดีตอนเย็น')}
@@ -561,7 +579,7 @@ view('<h1 class="sr">Tense time</h1>'+langSw()+'<header class="hd"><div class="l
 '<div class="links"><button class="statlink" data-act="stats">'+tx('My stats','สถิติของฉัน')+'</button><button class="statlink" data-act="history">'+tx('History</','ประวัติ</')+'button></div>',keep)}
 
 /* ---------- game runner ---------- */
-function start(mode,skip){if(!skip&&HOWTO[mode]&&!(ST.seen&&ST.seen[mode]))return howto(mode);CUR='game';
+function start(mode,skip){if(mode==='speaking')return speakHub();if(!skip&&HOWTO[mode]&&!(ST.seen&&ST.seen[mode]))return howto(mode);CUR='game';
 R=Math.random;const tp=ST.topic||'all';const BK=tp==='all'?BANK:BANK.filter(b=>b[6]===tp),BD=tp==='all'?BUILD:BUILD.filter(b=>b[4]===tp);
 if(mode==='match')return startMatch();
 let qs=[];
@@ -577,13 +595,16 @@ const weak=TK.filter(k=>T[k]&&T[k].n>=3&&(T[k].c+1)/(T[k].n+2)<.8).sort((a,b)=>(
 if(qs[0])qs[0].hint=seen<10?''+tx('I need a few more answers to spot your weak tenses. Mixing everything for now.','ขอข้อมูลอีกสักหน่อยถึงจะรู้ว่าอ่อน tense ไหน รอบนี้คละทุก tense ไปก่อน')+'':!weak.length?''+tx('No weak spots right now. Here\'s a balanced mix.','ตอนนี้ยังไม่มีจุดอ่อน รอบนี้คละให้เท่าๆ กัน')+'':tx('Focus today: '+weak.map(k=>TN[k].toLowerCase()).join(' and ')+'.','วันนี้เน้น '+weak.map(k=>TN[k]).join(' และ '))}
 if(mode==='listen'){if(!canSpeak)return unsupported('listen');qs=pick(BK,10).map(b=>{const q=qQuick(b,R,false);q.audio=true;q.prompt=''+tx('Which verb did you hear?','ได้ยินคำกริยาอะไร')+'';q.hint=''+tx('Listen. Replay as often as you like.','ฟังให้ดี กดฟังซ้ำได้ไม่จำกัด')+'';return q})}
 if(mode==='speak'){if(!SRC)return unsupported('speak');qs=pick(BK.filter(b=>!/[0-9]|a\.m\.|p\.m\.|B: /.test(b[0])),8).map(b=>({type:'say',src:b,tense:b[3],text:b[0].replace('___',b[1]).replace(/^[AB]: /,'')}))}
+if(mode==='fillsay'||mode==='shadow'){if(!SRC)return unsupported('speak');qs=pick(BK.filter(b=>!/[0-9]|a\.m\.|p\.m\.|B: /.test(b[0])),8).map(b=>({type:mode,src:b,tense:b[3],text:b[0].replace('___',b[1]).replace(/^[AB]: /,'')}))}
+if(mode==='answer'){if(!SRC)return unsupported('speak');qs=pick(ANSWERS,8).map(a=>({type:'answer',...a,tense:a.t}))}
+if(mode==='status'){if(!SRC)return unsupported('speak');qs=pick(STATUS,4).map(a=>({type:'status',...a,tense:'pp'}))}
 if(mode==='review'){const M=ST.mistakes||{};const out=[];for(const k of shuf([...Object.keys(M),...dueKeys()])){const id=k.slice(2);if(k[0]==='b'){const b=BANK.find(x=>x[0]===id);if(b)out.push(Math.random()<.5?qQuick(b,R):qFix(b,R));else delete M[k]}else{const b=BUILD.find(x=>x[0]===id);if(b)out.push(qBuild(b,R));else delete M[k]}if(out.length>=10)break}save();if(!out.length)return emptyReview();qs=out}
 if(mode==='attack'){qs=[];G={mode,qs,pool:BK,i:0,score:0,run:0,bestRun:0,lives:3,end:Date.now()+60000,missed:[]};return nextAttack()}
 G={mode,qs,i:0,score:0,run:0,bestRun:0,missed:[]};ask()}
 function topbar(){const n=G.qs.length;return '<div class="bar"><button class="x" data-act="home" aria-label="Quit to home">×</button><div class="prog"><div style="width:'+Math.round(G.i/n*100)+'%"></div></div></div><div class="meta"><span>'+esc(MNAME[G.mode])+' · '+tx((G.i+1)+' of '+n,'ข้อ '+(G.i+1)+'/'+n)+(G.mode!=='daily'&&ST.topic&&ST.topic!=='all'?' · '+esc(topicName(ST.topic)):'')+'</span><span>'+(G.run>1?tx(G.run+' right in a row','ถูกติดกัน '+G.run+' ข้อ'):'')+'</span></div>'}
 function ask(){const q=G.qs[G.i];G.locked=false;
 if(q.type==='build'){G.placed=[];G.kept=false;return renderBuild()}
-if(q.type==='say')return renderSpeak();
+if(SPKT.has(q.type))return renderSpk();
 view(topbar()+'<div class="coach">'+dex(3,72)+'<div class="bubble">'+esc(q.hint)+'</div></div><div class="card">'+(q.audio?'<div class="aud" id="sent"><button class="play" data-act="play1" aria-label="Play the sentence">'+SPK+'<span>'+tx('Play</span>','ฟัง</span>')+'</button><button class="listen" data-act="play2">'+tx('Slower</button>','ช้าลง</button>')+'</div>':'<div class="typed" id="sent">'+brk(q.html)+'</div>')+'</div><p class="prompt">'+esc(q.prompt)+'</p><div class="opts" id="opts">'+q.opts.map((o,i)=>'<button class="op" data-act="ans" data-i="'+i+'"><b>'+'ABCD'[i]+'</b><span>'+esc(o)+'</span></button>').join('')+'</div><div id="after"></div>');if(q.audio)speak(fullText(q))}
 function answer(i){if(G.locked)return;G.locked=true;const q=G.qs[G.i],o=q.opts[i],ok=o===q.ans;
 record(ok,q);
@@ -639,21 +660,102 @@ function unsupported(m){view('<div class="bar"><button class="x" data-act="home"
 const normW=t=>t.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean);
 function align(a,b){const n=a.length,m=b.length,d=Array.from({length:n+1},()=>new Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);const hit=new Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){hit[i]=true;i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}return hit}
 let REC=null;
-function renderSpeak(res){const q=G.qs[G.i];const words=q.text.split(' ');
-let card='<div class="typed" id="sent">'+(res?words.map((w,k)=>'<span class="'+(res.hit[k]?'w-ok':'w-miss')+'">'+esc(w)+'</span>').join(' '):esc(q.text))+'</div>';
-const fb=res?'<div class="why '+(res.pct>=80?'is-ok':'is-no')+'"><b>'+tx((res.pct>=80?'Clear. '+res.pct+'% matched.':res.pct+'% matched. Try the red words again.'),(res.pct>=80?'ชัดเจน ตรงกัน '+res.pct+'%':'ตรงกัน '+res.pct+'% ลองพูดคำสีแดงอีกครั้ง'))+'</b><span class="muted">'+tx('I heard: "','ที่ได้ยิน: "')+''+esc(res.heard)+'"</span></div>':'';
-view(topbar()+'<div class="coach">'+dex(res?(res.pct>=80?1:2):3,72)+'<div class="bubble">'+(res?(res.pct>=80?pickLine([''+tx('Sounds good.','ฟังดีมาก')+'',''+tx('Nicely said.','พูดได้ดี')+'',''+tx('Clear and natural.','ชัดและเป็นธรรมชาติ')+'']):''+tx('Almost. Listen once, then try again.','เกือบแล้ว ฟังตัวอย่างหนึ่งรอบแล้วลองใหม่')+''):''+tx('Tap the mic, then read the sentence aloud.','แตะไมค์ แล้วอ่านประโยคออกเสียง')+'')+'</div></div><div class="card">'+card+'</div><div>'+listen(q.text)+'</div><button class="mic" data-act="mic" aria-label="Start speaking">'+MIC+'<span id="micl">'+(res?''+tx('Try again','ลองอีกครั้ง')+'':''+tx('Tap to speak','แตะเพื่อพูด')+'')+'</span></button><p class="err" id="err" role="alert"></p>'+fb+(res?'<button class="btn btn-ink" data-act="next" style="width:100%">'+(G.i===G.qs.length-1?''+tx('See results','ดูผลคะแนน')+'':''+tx('Next sentence','ประโยคต่อไป')+'')+'</button>':''),true)}
+/* ---------- speaking: data ---------- */
+const PPV="(?:\\w+ed|been|done|gone|sent|made|built|written|begun|run|found|given|taken|seen|met|got|gotten|had|paid|put|set|told|held|spent|won|chosen|known|shown|spoken|understood|brought|bought|caught|taught|thought|left|lost|read|said|sold|kept)";
+const RE_DONE=new RegExp("\\b(?:have|has|'ve|haven't|hasn't|have not|has not)\\s+(?:(?:\\w+ly|already|just|not|also|finally|now)\\s+)*"+PPV+"\\b");
+const RE_DOING=/\b(?:am|is|are|'m|'re|'s)\s+(?:(?:\w+ly|still|now|also)\s+)?(?!going\s+to\b)\w{2,}ing\b/;
+const RE_NEXT=/\b(?:will|'ll|going to|gonna)\s+\w+/;
+const RE_WILL=/\b(?:will|'ll)\s+\w+/;
+const RE_GT=/\b(?:going to|gonna)\s+\w+/;
+const RE_PAST=/\b(?:\w{2,}ed|went|did|met|wrote|made|had|sent|built|spent|took|said|told|began|gave|got|saw|came|left|found|ran|was|were|bought|thought|held|paid|kept|chose|spoke)\b/;
+const NO_PERF=/\b(?:have|has|'ve)\s+\w+/;
+const ANSWERS=[
+{q:'Have you sent the weekly report yet?',re:[RE_DONE],m:'Yes, I have already sent it.',t:'pp'},
+{q:'What did you do yesterday?',re:[RE_PAST],not:NO_PERF,m:'Yesterday I fixed two bugs and met the client.',t:'pa'},
+{q:'What are you working on right now?',re:[RE_DOING],m:"I'm working on the payment page right now.",t:'pc'},
+{q:'What will you do after this meeting?',re:[RE_WILL],m:"I'll send the meeting notes to the team.",t:'wi'},
+{q:'What are your plans for next week?',re:[RE_GT],m:"I'm going to start the testing phase.",t:'gt'},
+{q:'How often do you deploy to production?',re:[/\b(?:we|i|they|you)\s+(?:(?:usually|always|often|normally|generally)\s+)?(?:deploy|release|push|ship)\b/],m:'We usually deploy twice a week.',t:'ps'},
+{q:'How long have you worked here?',re:[/\b(?:have|'ve)\s+(?:been\s+)?(?:worked|working|been)\b/,/\b(?:for|since)\b/],m:'I have worked here for three years.',t:'pp'},
+{q:'When did the project start?',re:[/\b(?:started|began|kicked off)\b/],not:NO_PERF,m:'It started in March.',t:'pa'},
+{q:'Has the client approved the design?',re:[RE_DONE],m:'Yes, they have already approved it.',t:'pp'},
+{q:'What is the team doing at the moment?',re:[RE_DOING],m:'The team is testing the new release.',t:'pc'},
+{q:'Can someone check the server logs?',re:[RE_WILL],m:"Sure, I'll check them now.",t:'wi'},
+{q:'How long have you been waiting for the vendor?',re:[/\b(?:have|'ve|has)\s+been\s+waiting\b/],m:'We have been waiting for two weeks.',t:'ppc'},
+{q:'What did the client say in the last meeting?',re:[RE_PAST],not:NO_PERF,m:'They said the timeline was fine.',t:'pa'},
+{q:'Is the build going to pass?',re:[RE_GT],m:"No, it's going to fail. There are too many errors.",t:'gt'},
+{q:'Have you ever presented to the board?',re:[/\b(?:have|'ve|haven't)\b/,/\b(?:presented|been|done|given|met)\b/],m:'Yes, I have presented to the board twice.',t:'pp'},
+{q:'Who usually leads the stand-up?',re:[/\b(?:leads|runs|hosts|chairs)\b/],m:'Our scrum master usually leads it.',t:'ps'}
+];
+const STATUS=[
+{c:'Weekly meeting · client website',d:'homepage design',g:'contact form',n:'launch on Friday',m:'We have finished the homepage design. We are building the contact form, and we will launch on Friday.'},
+{c:'Daily stand-up · payment API',d:'the login bug',g:'the refund feature',n:'deploy to staging tomorrow',m:"I have fixed the login bug. I'm working on the refund feature, and I'll deploy to staging tomorrow."},
+{c:'Steering committee · ERP rollout',d:'user training for finance',g:'data migration',n:'go live in January',m:'We have completed user training for finance. We are migrating the data now, and we are going to go live in January.'},
+{c:'Client call · mobile app',d:'first UAT round',g:'five minor bugs',n:'submit to the App Store next week',m:"We have finished the first UAT round. We're fixing five minor bugs, and we'll submit the app next week."},
+{c:'Ops review · cloud migration',d:'database move to Cloud SQL',g:'backup tests',n:'switch traffic on Monday',m:'We have moved the database to Cloud SQL. We are testing the backups, and we will switch traffic on Monday.'},
+{c:'Vendor meeting · new servers',d:'server delivery',g:'rack installation',n:'start testing next Tuesday',m:'The vendor has delivered the servers. They are installing the racks, and they will start testing next Tuesday.'}
+];
+const SPKT=new Set(['say','fillsay','shadow','answer','status']);
+const SPK_MODES=[
+{id:'speak',t:'Say it',s:'Read a sentence aloud',th:'อ่านประโยคออกเสียง',n:8},
+{id:'fillsay',t:'Fill and say',s:'Say the whole sentence with the right verb',th:'พูดทั้งประโยค พร้อมเติมคำกริยาที่ถูกเอง',n:8},
+{id:'shadow',t:'Shadowing',s:'Listen, then repeat without reading',th:'ฟังแล้วพูดตาม โดยไม่เห็นตัวหนังสือ',n:8},
+{id:'answer',t:'Answer the question',s:'Reply to a colleague in the right tense',th:'ตอบคำถามเพื่อนร่วมงานให้ถูก tense',n:8},
+{id:'status',t:'Status update',s:'Report done, doing and next in one go',th:'รายงานสถานะ: เสร็จแล้ว กำลังทำ จะทำ',n:4}
+];
+SPK_MODES.forEach(m=>MNAME[m.id]=m.t);MNAME.speaking='Speaking';
+const normA=t=>' '+t.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim()+' ';
+const hasSeq=(hay,nee)=>{for(let i=0;i+nee.length<=hay.length;i++)if(nee.every((w,k)=>hay[i+k]===w))return true;return false};
+const spText=q=>q.type==='answer'?q.q:q.type==='status'?q.m:q.text||fullText(q);
+
+/* ---------- speaking: hub ---------- */
+function speakHub(){CUR='hub';
+view('<div class="bar"><button class="x" data-act="home" aria-label="'+tx('Back to home','กลับหน้าหลัก')+'">×</button><span class="h1">'+tx('Speaking','ฝึกพูด')+'</span></div><div class="coach">'+dex(0,72)+'<div class="bubble">'+(SRC?tx('Pick a speaking drill. Start with Say it, then work up to Status update.','เลือกแบบฝึกพูด เริ่มจาก Say it แล้วค่อยไปถึง Status update'):tx('This browser can\'t listen to your voice. Try Chrome on Android or a computer, or Safari on iPhone.','เบราว์เซอร์นี้ฟังเสียงพูดไม่ได้ ลองใช้ Chrome บน Android หรือคอมพิวเตอร์ หรือ Safari บน iPhone'))+'</div></div><div class="hub">'+
+SPK_MODES.map((m,i)=>{const b=ST.best[m.id];return '<button class="hubc paper" data-act="play" data-m="'+m.id+'">'+art(m.id)+'<span class="hubt"><b>'+(i+1)+'. '+m.t+'</b><span class="muted">'+esc(tx(m.s,m.th))+'</span>'+(b!=null?'<span class="muted hubb">'+tx('Best: ','สถิติ: ')+b+'/'+m.n+'</span>':'')+'</span></button>'}).join('')+'</div><p class="muted" style="font-size:14px;line-height:1.5">'+tx('Your browser will ask to use the microphone. Speech is checked by your browser\'s speech service.','เบราว์เซอร์จะขออนุญาตใช้ไมค์ เสียงพูดจะถูกตรวจโดยบริการแปลงเสียงของเบราว์เซอร์')+'</p>')}
+
+/* ---------- speaking: checking ---------- */
+function evalSpeech(q,alts){const heard=alts[0]||'';
+if(q.type==='answer'){for(const a of alts){const h=normA(a);if(q.re.every(r=>r.test(h))&&!(q.not&&q.not.test(h)))return{pass:true,heard:a}}return{pass:false,heard}}
+if(q.type==='status'){const h=normA(alts.join(' '));const PPC=/\b(?:have|has|'ve|'s)\s+been\s+\w+ing\b/g;const ck={d:RE_DONE.test(h.replace(PPC,' ')),g:RE_DOING.test(h)||PPC.test(h),n:RE_NEXT.test(h)};return{pass:ck.d&&ck.g&&ck.n,ck,heard:alts.join(' ')}}
+const target=normW(q.text);let best=null;
+for(const a of alts){const w=normW(a);const hit=align(target,w);const pct=Math.round(hit.filter(Boolean).length/target.length*100);const verb=q.type==='fillsay'?hasSeq(w,normW(q.src[1])):true;const pass=q.type==='fillsay'?verb&&pct>=70:pct>=80;const r={pct,hit,heard:a,verb,pass};if(!best||(r.pass&&!best.pass)||(r.pass===best.pass&&pct>best.pct))best=r}
+return best}
+
+/* ---------- speaking: screen ---------- */
+function renderSpk(res){const q=G.qs[G.i];const T=q.type;let card='',hint='',fb='';
+const words=q.text?q.text.split(' '):[];
+const marked=()=>'<div class="typed" id="sent">'+brk(words.map((w,k)=>'<span class="'+(res.hit[k]?'w-ok':'w-miss')+'">'+esc(w)+'</span>').join(' '))+'</div>';
+if(T==='say'){card=res?marked():'<div class="typed" id="sent">'+esc(q.text)+'</div>';hint=tx('Tap the mic, then read the sentence aloud.','แตะไมค์ แล้วอ่านประโยคออกเสียง')}
+if(T==='fillsay'){card=res?marked():'<div class="typed" id="sent">'+brk(withSlot(q.src[0],q.src[4],'<span class="blank"></span>',true))+'</div>';hint=tx('Say the whole sentence. Choose the verb yourself.','พูดทั้งประโยค เลือกคำกริยาเอง')}
+if(T==='shadow'){card=res?marked():'<div class="aud" id="sent"><button class="play" data-act="play1" aria-label="'+tx('Play the sentence','ฟังประโยค')+'">'+SPK+'<span>'+tx('Play','ฟัง')+'</span></button><button class="listen" data-act="play2">'+tx('Slower','ช้าลง')+'</button></div>';hint=tx('Listen first, then say exactly what you heard.','ฟังก่อน แล้วพูดตามให้เหมือนที่ได้ยิน')}
+if(T==='answer'){card='<div class="qlbl">'+tx('Your colleague asks','เพื่อนร่วมงานถาม')+'</div><div class="typed" id="sent">'+esc(q.q)+'</div>'+listen(q.q);hint=tx('Answer out loud in a full sentence.','ตอบออกเสียงเป็นประโยคเต็ม')}
+if(T==='status'){card='<div class="qlbl">'+esc(q.c)+'</div><ul class="stl"><li><span class="stk">'+tx('Done','เสร็จแล้ว')+'</span>'+esc(q.d)+'</li><li><span class="stk">'+tx('Doing','กำลังทำ')+'</span>'+esc(q.g)+'</li><li><span class="stk">'+tx('Next','จะทำ')+'</span>'+esc(q.n)+'</li></ul>';hint=tx('Give your update in 2 or 3 sentences. Tap the mic again when you finish.','รายงานสั้นๆ 2–3 ประโยค พูดจบแล้วแตะไมค์อีกครั้ง')}
+if(res){const ok=res.pass;let head='',body='';
+if(T==='say'||T==='shadow'){head=ok?tx('Clear. ','ชัดเจน ')+res.pct+tx('% matched.','% ตรงกัน'):res.pct+tx('% matched. Try the red words again.','% ตรงกัน ลองพูดคำสีแดงอีกครั้ง')}
+if(T==='fillsay'){head=!res.verb?tx('Check the verb. The answer is "','ดูคำกริยาอีกที คำตอบคือ "')+q.src[1]+'"':ok?tx('Right verb, said clearly.','คำกริยาถูก พูดชัดเจน'):tx('Right verb. Some words weren\'t clear.','คำกริยาถูก แต่บางคำยังไม่ชัด');body='<div class="muted">'+esc(TN[q.tense])+'</div>'}
+if(T==='answer'){head=ok?tx('Good answer. It uses the ','ตอบดี ใช้ ')+TN[q.t].toLowerCase()+'.':tx('Try again with the ','ลองใหม่ด้วย ')+TN[q.t].toLowerCase()+'.';body='<div class="ex2">'+tx('Example: ','ตัวอย่าง: ')+esc(q.m)+'</div>'+listen(q.m)}
+if(T==='status'){head=ok?tx('Great update. All three parts are there.','รายงานครบทั้ง 3 ส่วน'):tx('Almost. Add the missing part.','เกือบแล้ว เติมส่วนที่ขาด');
+const row=(k,l,f)=>'<li class="'+(res.ck[k]?'okk':'nok')+'">'+(res.ck[k]?'✓ ':'✗ ')+l+' <span class="muted">'+f+'</span></li>';
+body='<ul class="ckl">'+row('d',tx('Done','เสร็จแล้ว'),'have/has + V3')+row('g',tx('Doing','กำลังทำ'),'am/is/are + V-ing')+row('n',tx('Next','จะทำ'),'will / going to')+'</ul><div class="ex2">'+tx('Example: ','ตัวอย่าง: ')+esc(q.m)+'</div>'+listen(q.m)}
+fb='<div class="why '+(ok?'is-ok':'is-no')+'">'+verdict(ok,esc(head))+body+'<span class="muted">'+tx('I heard: "','ที่ได้ยิน: "')+esc(res.heard)+'"</span></div>'}
+const mood=res?(res.pass?1:2):3;const line=res?(res.pass?pickLine([tx('Sounds good.','ฟังดีมาก'),tx('Nicely said.','พูดได้ดี'),tx('Clear and natural.','ชัดและเป็นธรรมชาติ')]):tx('Almost. Listen once, then try again.','เกือบแล้ว ฟังตัวอย่างหนึ่งรอบแล้วลองใหม่')):hint;
+view(topbar()+'<div class="coach">'+dex(mood,72)+'<div class="bubble">'+line+'</div></div><div class="card">'+card+'</div>'+((T==='say'||T==='fillsay')&&!res?'':(T==='say'||T==='fillsay'||T==='shadow')&&res?'<div>'+listen(q.text)+'</div>':'')+(T==='say'&&!res?'<div>'+listen(q.text)+'</div>':'')+
+'<button class="mic" data-act="mic" aria-label="'+tx('Start speaking','เริ่มพูด')+'">'+MIC+'<span id="micl">'+(res?tx('Try again','ลองอีกครั้ง'):tx('Tap to speak','แตะเพื่อพูด'))+'</span></button><p class="err" id="err" role="alert"></p>'+fb+(res?'<button class="btn btn-ink" data-act="next" style="width:100%">'+(G.i===G.qs.length-1?tx('See results','ดูผลคะแนน'):tx('Next','ต่อไป'))+'</button>':''),true);
+if(!res&&!q.played&&(T==='shadow'||T==='answer')){q.played=true;speak(spText(q))}}
+const renderSpeak=renderSpk;
 const MIC='<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-function mic(){if(!SRC||!G||G.mode!=='speak')return;const q=G.qs[G.i];const btn=document.querySelector('.mic');const err=$('#err');
+function mic(){if(!SRC||!G||!G.qs)return;const q=G.qs[G.i];if(!q||!SPKT.has(q.type))return;const btn=document.querySelector('.mic');const err=$('#err');
 if(REC){try{REC.stop()}catch(e){}return}
-try{REC=new SRC();REC.lang='en-US';REC.interimResults=false;REC.maxAlternatives=3}catch(e){err.textContent=''+tx('Speech input isn\'t available here.','ใช้การพูดที่นี่ไม่ได้')+'';return}
-btn.classList.add('on');$('#micl').textContent=''+tx('Listening... tap to stop','กำลังฟัง... แตะเพื่อหยุด')+'';err.textContent='';let got=false;
-REC.onresult=e=>{got=true;const target=normW(q.text);let best=null;for(const alt of e.results[0]){const hit=align(target,normW(alt.transcript));const pct=Math.round(hit.filter(Boolean).length/target.length*100);if(!best||pct>best.pct)best={pct,hit,heard:alt.transcript}}
-if(!q.tries){q.tries=0}q.tries++;if(best.pct>=80&&!q.passed){q.passed=true;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else if(best.pct<80&&q.tries===1){G.run=0}
-if(!q.passed&&!G.missed.includes(q))G.missed.push(q);if(q.passed)G.missed=G.missed.filter(x=>x!==q);REC=null;renderSpeak(best)};
-REC.onerror=e=>{const c=e.error;err.textContent=c==='not-allowed'||c==='service-not-allowed'?''+tx('Microphone access is blocked. Allow it in your browser settings, then try again.','ไมค์ถูกบล็อกอยู่ เปิดสิทธิ์ในการตั้งค่าเบราว์เซอร์แล้วลองใหม่')+'':c==='no-speech'?''+tx('I didn\'t hear anything. Try again a little louder.','ไม่ได้ยินเสียง ลองพูดดังขึ้นอีกนิด')+'':c==='network'?''+tx('Speech check needs an internet connection.','การตรวจเสียงพูดต้องต่ออินเทอร์เน็ต')+'':''+tx('Something went wrong. Try again.','มีบางอย่างผิดพลาด ลองอีกครั้ง')+''};
-REC.onend=()=>{if(!got){REC=null;const b=document.querySelector('.mic');if(b){b.classList.remove('on');$('#micl').textContent=''+tx('Tap to speak','แตะเพื่อพูด')+''}}};
-try{REC.start()}catch(e){REC=null;btn.classList.remove('on');err.textContent=''+tx('Couldn\'t start the microphone. Try again.','เปิดไมค์ไม่ได้ ลองอีกครั้ง')+''}}
+try{speechSynthesis.cancel()}catch(e){}
+try{REC=new SRC();REC.lang='en-US';REC.interimResults=false;REC.maxAlternatives=3;REC.continuous=q.type==='status'}catch(e){err.textContent=tx('Speech input isn\'t available here.','ใช้การพูดที่นี่ไม่ได้');return}
+btn.classList.add('on');$('#micl').textContent=tx('Listening... tap to stop','กำลังฟัง... แตะเพื่อหยุด');err.textContent='';let parts=[],alts=null,done=false;
+const finish=()=>{if(done)return;done=true;REC=null;const list=q.type==='status'?(parts.length?[parts.join(' ')]:[]):(alts||[]);if(!list.length){const b=document.querySelector('.mic');if(b){b.classList.remove('on');$('#micl').textContent=tx('Tap to speak','แตะเพื่อพูด')}return}
+const res=evalSpeech(q,list);q.tries=(q.tries||0)+1;if(res.pass&&!q.passed){q.passed=true;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else if(!res.pass&&q.tries===1){G.run=0}
+if(!q.passed&&!G.missed.includes(q))G.missed.push(q);if(q.passed)G.missed=G.missed.filter(x=>x!==q);renderSpk(res)};
+REC.onresult=e=>{if(q.type==='status'){for(let k=e.resultIndex||0;k<e.results.length;k++){const r=e.results[k];if(r.isFinal!==false)parts.push(r[0].transcript)}}else{alts=Array.from(e.results[0]).map(a=>a.transcript);finish()}};
+REC.onerror=e=>{const c=e.error;err.textContent=c==='not-allowed'||c==='service-not-allowed'?tx('Microphone access is blocked. Allow it in your browser settings, then try again.','ไมค์ถูกบล็อกอยู่ เปิดสิทธิ์ในการตั้งค่าเบราว์เซอร์แล้วลองใหม่'):c==='no-speech'?tx('I didn\'t hear anything. Try again a little louder.','ไม่ได้ยินเสียง ลองพูดดังขึ้นอีกนิด'):c==='network'?tx('Speech check needs an internet connection.','การตรวจเสียงพูดต้องต่ออินเทอร์เน็ต'):tx('Something went wrong. Try again.','มีบางอย่างผิดพลาด ลองอีกครั้ง')};
+REC.onend=finish;
+try{REC.start()}catch(e){REC=null;btn.classList.remove('on');err.textContent=tx('Couldn\'t start the microphone. Try again.','เปิดไมค์ไม่ได้ ลองอีกครั้ง')}}
 
 const SHR='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
 function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -693,7 +795,7 @@ save();
 G.card={m,score:m==='match'?G.moves+tx(' moves',' ครั้ง'):m==='attack'?G.score+tx(' correct',' ข้อ'):G.score+'/'+G.qs.length,pct};
 const mood=pct>=.7?1:pct>=.4?0:2;
 const line=m==='daily'?(stamped?tx('Stamped. '+(streak()>1?streak()+' days in a row.':'Day one of your streak.'),'ประทับตราแล้ว '+(streak()>1?'ติดต่อกัน '+streak()+' วัน':'วันแรกของ streak')):''+tx('Extra practice done. Your stamp is already in.','ฝึกเพิ่มเสร็จแล้ว วันนี้ประทับตราไปแล้ว')+''):pct>=.9?''+tx('Excellent. You\'re ready for the meeting.','ยอดเยี่ยม พร้อมเข้าประชุมแล้ว')+'':pct>=.7?''+tx('Great work. Check the ones you missed.','เก่งมาก ทบทวนข้อที่พลาดอีกนิด')+'':pct>=.4?''+tx('Good effort. One more round?','ทำได้ดี เล่นอีกรอบไหม')+'':''+tx('Every expert starts here. Try again slowly.','ทุกคนเริ่มจากตรงนี้ ค่อยๆ ลองใหม่')+'';
-const missed=(G.missed||[]).slice(0,6).map(q=>q.type==='build'?'<div class="mi paper"><div class="typed"><span class="fill good">'+esc(q.answer.join(' ')+q.punct)+'</span></div><div class="muted">'+esc(TN[q.tense])+'</div>'+listen(fullText(q))+'</div>':'<div class="mi paper"><div class="typed">'+brk(withSlot(q.src[0],'','<span class="fill good">'+esc(q.src[1])+'</span>',false))+'</div><div class="muted">'+esc(TN[q.tense])+'</div>'+listen(fullText(q))+'</div>').join('');
+const missed=(G.missed||[]).slice(0,6).map(q=>(q.type==='answer'||q.type==='status')?'<div class="mi paper"><div class="muted">'+esc(q.q||q.c)+'</div><div class="typed"><span class="fill good">'+esc(q.m)+'</span></div>'+listen(q.m)+'</div>':q.type==='build'?'<div class="mi paper"><div class="typed"><span class="fill good">'+esc(q.answer.join(' ')+q.punct)+'</span></div><div class="muted">'+esc(TN[q.tense])+'</div>'+listen(fullText(q))+'</div>':'<div class="mi paper"><div class="typed">'+brk(withSlot(q.src[0],'','<span class="fill good">'+esc(q.src[1])+'</span>',false))+'</div><div class="muted">'+esc(TN[q.tense])+'</div>'+listen(fullText(q))+'</div>').join('');
 view('<div class="bar"><button class="x" data-act="home" aria-label="'+tx('Back to home','กลับหน้าหลัก')+'">×</button><span class="muted">'+esc(MNAME[m])+'</span></div><section class="res">'+hugo(mood,150)+'<div class="score">'+big+'</div>'+(sub?'<div class="muted">'+esc(sub)+'</div>':'')+(isBest?'<span class="stamp" style="transform:rotate(-4deg);margin-top:6px">'+tx('NEW BEST','สถิติใหม่')+'</span>':'')+'<div class="bubble" style="margin-top:10px">'+esc(line)+'</div></section>'+
 
 '<button class="btn btn-line" data-act="share">'+SHR+'<span>'+tx('Share result','แชร์ผล')+'</span></button><div id="shareout"></div><div class="row2"><button class="btn btn-line" data-act="home">'+tx('Home</button>','หน้าหลัก</button>')+'<button class="btn btn-ink" data-act="play" data-m="'+m+'">'+(m==='daily'?''+tx('Practice again','ฝึกอีกรอบ')+'':''+tx('Play again','เล่นอีกรอบ')+'')+'</button></div>'+(missed?'<p class="grp">'+tx('Review the ones you missed','ทบทวนข้อที่ตอบผิด')+'</p><div class="missed">'+missed+'</div>':''))}
@@ -703,7 +805,7 @@ function ref(){CUR='ref';let g='',h='';REF.forEach(r=>{if(r.g!==g){g=r.g;h+='<p 
 view('<div class="bar"><button class="x" data-act="home" aria-label="'+tx('Back to home','กลับหน้าหลัก')+'">×</button><span class="h1">'+tx('Cheat sheet</','สรุปสูตร</')+'span></div><div class="coach">'+dex(0,72)+'<div class="bubble">'+tx('Find the signal word, then pick the tense. That\'s the whole trick.','หาคำบอกเวลาก่อน แล้วค่อยเลือก tense แค่นี้เอง')+'</div></div><div class="ref">'+h+'</div><div class="paper rc" style="margin-top:4px"><h3>'+tx('Status update formula','สูตรรายงานสถานะ')+'</h3><div class="sg">'+tx('Done, doing, will do','เสร็จแล้ว กำลังทำ จะทำ')+'</div><div class="ex">We have finished UAT. We are fixing two minor bugs, and we will deliver the final version next Monday.</div>'+listen('We have finished UAT. We are fixing two minor bugs, and we will deliver the final version next Monday.')+'</div><button class="btn btn-ink" data-act="home">'+tx('Back to home','กลับหน้าหลัก')+'</button>')}
 function stats(keep){CUR='stats';const acc=ST.answered?Math.round(ST.correct/ST.answered*100):0;const days=Object.keys(ST.daily).length;
 view('<div class="bar"><button class="x" data-act="home" aria-label="'+tx('Back to home','กลับหน้าหลัก')+'">×</button><span class="h1">'+tx('My stats','สถิติของฉัน')+'</span></div>'+langSw()+'<div class="st"><div class="sbox paper"><div class="v">'+streak()+'</div><div class="k">'+tx('Day streak','Streak ตอนนี้')+'</div></div><div class="sbox paper"><div class="v">'+Math.max(ST.bestStreak||0,streak())+'</div><div class="k">'+tx('Longest streak','Streak ยาวที่สุด')+'</div></div><div class="sbox paper"><div class="v">'+days+'</div><div class="k">'+tx('Days clocked in','วันที่ตอกบัตร')+'</div></div><div class="sbox paper"><div class="v">'+acc+'%</div><div class="k">'+tx('Accuracy, '+ST.answered+' answers','ความแม่นยำ จาก '+ST.answered+' ข้อ')+'</div></div></div><p class="grp">'+tx('Best by game','สถิติแต่ละเกม')+'</p><div class="slist paper">'+
-MODES.map(m=>{const b=ST.best[m.id];return '<div class="r"><span>'+m.t+'</span><span class="muted">'+(b==null?''+tx('Not played','ยังไม่ได้เล่น')+'':m.id==='match'?b+''+tx(' moves',' ครั้ง')+'':m.id==='attack'?b+''+tx(' correct',' ข้อ')+'':b+'/'+m.n)+'</span></div>'}).join('')+'</div>'+(FB?(USER?'<p class="muted" style="font-size:14px;line-height:1.5">'+tx('Signed in as ','เข้าสู่ระบบเป็น ')+''+esc(USER.email||firstName())+''+tx('. Progress syncs to your Google account.',' ความคืบหน้าซิงก์กับบัญชี Google')+'</p><button class="btn btn-line" data-act="signout">'+tx('Sign out','ออกจากระบบ')+'</button>':acctLine()):'<p class="muted" style="font-size:14px;line-height:1.5">'+tx('Your progress is saved in this browser only. Clearing site data resets it.','ความคืบหน้าเก็บไว้ในเบราว์เซอร์นี้เท่านั้น ถ้าล้างข้อมูลเว็บไซต์จะหายทั้งหมด')+'</p>')+'<button class="btn btn-line" data-act="home">'+tx('Back to home','กลับหน้าหลัก')+'</button>',keep)}
+[...MODES.filter(m=>m.id!=='speaking'),...SPK_MODES].map(m=>{const b=ST.best[m.id];return '<div class="r"><span>'+m.t+'</span><span class="muted">'+(b==null?''+tx('Not played','ยังไม่ได้เล่น')+'':m.id==='match'?b+''+tx(' moves',' ครั้ง')+'':m.id==='attack'?b+''+tx(' correct',' ข้อ')+'':b+'/'+m.n)+'</span></div>'}).join('')+'</div>'+(FB?(USER?'<p class="muted" style="font-size:14px;line-height:1.5">'+tx('Signed in as ','เข้าสู่ระบบเป็น ')+''+esc(USER.email||firstName())+''+tx('. Progress syncs to your Google account.',' ความคืบหน้าซิงก์กับบัญชี Google')+'</p><button class="btn btn-line" data-act="signout">'+tx('Sign out','ออกจากระบบ')+'</button>':acctLine()):'<p class="muted" style="font-size:14px;line-height:1.5">'+tx('Your progress is saved in this browser only. Clearing site data resets it.','ความคืบหน้าเก็บไว้ในเบราว์เซอร์นี้เท่านั้น ถ้าล้างข้อมูลเว็บไซต์จะหายทั้งหมด')+'</p>')+'<button class="btn btn-line" data-act="home">'+tx('Back to home','กลับหน้าหลัก')+'</button>',keep)}
 function historyView(keep){CUR='history';const H=ST.history||[];const T=ST.tense||{};
 const bars=TK.map(k=>{const t=T[k];const pc=t&&t.n?Math.round(t.c/t.n*100):null;return '<div class="tb"><div class="tbh"><span>'+esc(TN[k])+'</span><span class="muted">'+(pc==null?''+tx('No answers yet','ยังไม่มีข้อมูล')+'':tx(pc+'% · '+t.n+(t.n===1?' answer':' answers'),pc+'% · '+t.n+' ข้อ'))+'</span></div><div class="tbt"><div style="width:'+(pc||0)+'%" class="'+(pc==null?'':pc<60?'lo':pc>=80?'hi':'')+'"></div></div></div>'}).join('');
 const weak=TK.filter(k=>T[k]&&T[k].n>=5).sort((a,b)=>T[a].c/T[a].n-T[b].c/T[b].n)[0];
@@ -727,8 +829,8 @@ else if(a==='check')checkBuild();
 else if(a==='flip')flip(+b.dataset.i);
 else if(a==='topic'){ST.topic=b.dataset.t;save();home();const t=document.querySelector('.topics');if(t)t.scrollIntoView({block:'center'})}
 else if(a==='say')speak(b.dataset.t);
-else if(a==='play1'){const q=G&&G.qs[G.i];if(q)speak(fullText(q))}
-else if(a==='play2'){const q=G&&G.qs[G.i];if(q)speakSlow(fullText(q))}
+else if(a==='play1'){const q=G&&(G.qs?G.qs[G.i]:G.cur);if(q)speak(spText(q))}
+else if(a==='play2'){const q=G&&(G.qs?G.qs[G.i]:G.cur);if(q)speakSlow(spText(q))}
 else if(a==='mic')mic();
 else if(a==='lang')setLang(b.dataset.l);
 else if(a==='share')shareCard();
