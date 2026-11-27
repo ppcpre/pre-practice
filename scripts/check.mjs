@@ -89,5 +89,15 @@ if (!msrc) fail.push('merge() not found'); else {
     if (env.RE_DONE.test(normA('we finished it')) || env.RE_DOING.test(normA('we build it')) || env.RE_NEXT.test(normA('we launch friday'))) fail.push('status: wrong tenses recognised');
   }
 }
+// Fill and say: the verb must be checked in its slot, so wrong options never pass
+if (BANK) {
+  const normW = (t) => t.toLowerCase().replace(/[’]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
+  const hasSeq = (h, n) => { for (let i = 0; i + n.length <= h.length; i++) if (n.every((w, k) => h[i + k] === w)) return true; return false; };
+  const ok = (b, said) => hasSeq(normW(said), [...normW(b[0].split('___')[0]).slice(-1), ...normW(b[1]), ...normW(b[0].split('___')[1]).slice(0, 1)]);
+  for (const b of BANK) {
+    if (!ok(b, b[0].replace('___', b[1]))) fail.push('fill and say: right sentence fails: ' + b[0]);
+    for (const w of b[2]) if (ok(b, b[0].replace('___', w))) fail.push('fill and say: wrong option passes: ' + b[0] + ' -> ' + w);
+  }
+}
 if (fail.length) { console.error('Checks failed:\n- ' + fail.join('\n- ')); process.exit(1); }
 console.log(`All checks passed: ${BANK.length} fill-in questions, ${BUILD.length} builder sentences.`);

@@ -718,7 +718,7 @@ function evalSpeech(q,alts){const heard=alts[0]||'';
 if(q.type==='answer'){for(const a of alts){const h=normA(a);if(q.re.every(r=>r.test(h))&&!(q.not&&q.not.test(h)))return{pass:true,heard:a}}return{pass:false,heard}}
 if(q.type==='status'){const h=normA(alts.join(' '));const PPC=/\b(?:have|has|'ve|'s)\s+been\s+\w+ing\b/g;const ck={d:RE_DONE.test(h.replace(PPC,' ')),g:RE_DOING.test(h)||PPC.test(h),n:RE_NEXT.test(h)};return{pass:ck.d&&ck.g&&ck.n,ck,heard:alts.join(' ')}}
 const target=normW(q.text);let best=null;
-for(const a of alts){const w=normW(a);const hit=align(target,w);const pct=Math.round(hit.filter(Boolean).length/target.length*100);const verb=q.type==='fillsay'?hasSeq(w,normW(q.src[1])):true;const pass=q.type==='fillsay'?verb&&pct>=70:pct>=80;const r={pct,hit,heard:a,verb,pass};if(!best||(r.pass&&!best.pass)||(r.pass===best.pass&&pct>best.pct))best=r}
+for(const a of alts){const w=normW(a);const hit=align(target,w);const pct=Math.round(hit.filter(Boolean).length/target.length*100);const verb=q.type==='fillsay'?hasSeq(w,[...normW(q.src[0].split('___')[0]).slice(-1),...normW(q.src[1]),...normW(q.src[0].split('___')[1]).slice(0,1)]):true;const pass=q.type==='fillsay'?verb&&pct>=70:pct>=80;const r={pct,hit,heard:a,verb,pass};if(!best||(r.pass&&!best.pass)||(r.pass===best.pass&&pct>best.pct))best=r}
 return best}
 
 /* ---------- speaking: screen ---------- */
