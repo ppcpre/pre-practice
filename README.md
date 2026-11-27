@@ -20,9 +20,20 @@ Speaking drills need a browser with speech recognition (Chrome on Android or des
 3. Build settings: framework preset **None**, build command **empty**, build output directory **`public`**.
 4. Save and deploy. Every push to `main` deploys to production; other branches get preview URLs.
 
+## How speaking is checked
+
+All free and in the browser: the Web Speech API turns speech into text (up to 3 alternatives), then the app checks the text.
+
+- Text is normalised first: contractions expanded (we've → we have), digits to words, hyphens to spaces
+- Words are matched in order (LCS). The tense words must match exactly and no helper verb (have, had, will...) may be slipped in before them; other words may be phonetically close (double-metaphone), shown in yellow
+- Low recognizer confidence gives a "not sure, try again" message instead of a fail
+- Where the browser supports phrase hints (contextual biasing), all answer options are hinted with equal weight, so the recognizer isn't nudged toward the right one
+- Answer the question and Status update check tense patterns; answers must be full sentences
+
 ## Tests
 
 - `node scripts/check.mjs` — question data, PWA files and sync merge rules
+- `node scripts/speech-check.cjs` — speech checker: realistic transcripts, and every wrong option in the bank must fail
 - `npm ci && npx playwright install chromium && npm run test:e2e` — end-to-end: plays every mode with correct answers, daily stamp, Mistakes, Say it (with a fake microphone), EN/TH switch and History
 - Lighthouse runs in CI with score thresholds
 

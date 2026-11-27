@@ -3,13 +3,15 @@
   "private": true,
   "description": "Tense time: English tense practice PWA",
   "scripts": {
-    "check": "node scripts/check.mjs",
+    "check": "node scripts/check.mjs && node scripts/speech-check.cjs",
     "build:vendor": "esbuild scripts/firebase-entry.js --bundle --format=esm --minify --target=es2020 --legal-comments=eof --outfile=public/vendor/firebase.js",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:phonetic": "esbuild scripts/phonetic-entry.js --bundle --format=iife --minify --target=es2018 --legal-comments=eof --outfile=public/vendor/phonetic.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "esbuild": "^0.25.0",
-    "firebase": "13.4.0"
+    "firebase": "13.4.0",
+    "double-metaphone": "2.0.1"
   }
 }

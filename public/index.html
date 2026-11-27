@@ -8,13 +8,14 @@
 <meta name="theme-color" content="#D9E1E8">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="firebase-config.js"></script>
+<script src="vendor/phonetic.js" defer></script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700&family=Anuphan:wght@400;500;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--desk:#D9E1E8;--paper:#FBFAF5;--ink:#1C2541;--ink2:#4A5675;--ink3:#687489;--rule:#C9D4E5;--or:#FF8A3D;--onor:#1C2541;--red:#D7263D;--hl:#FFE45C;--ok:#1E7A45;--okbg:#E2F5E9;--okink:#135C32;--nobg:#FDE8EA;--noink:#A8182B;--onok:#fff;--onno:#fff;--cardback:#1C2541;--m1:#F3D98E;--m2:#EECF78;--m3:#E9C665;--mink:#5C4A12;--mink2:#574612;--shadow:#B8C2CC}
-@media (prefers-color-scheme:dark){:root{--desk:#141A26;--paper:#1F2737;--ink:#E8ECF3;--ink2:#A3AEC4;--ink3:#8C97AE;--rule:#33405A;--red:#FF5C70;--hl:rgba(255,228,92,.38);--ok:#3FBF73;--okbg:#173B27;--okink:#A6EBC0;--nobg:#45202A;--noink:#FFB3BE;--onok:#06210F;--onno:#2A0509;--cardback:#3A4A6B;--m1:#6E5C2C;--m2:#665429;--m3:#5D4C24;--mink:#F6E7BA;--mink2:#E2CF98;--shadow:#0B0F17}}
+:root{--desk:#D9E1E8;--paper:#FBFAF5;--ink:#1C2541;--ink2:#4A5675;--ink3:#687489;--rule:#C9D4E5;--or:#FF8A3D;--onor:#1C2541;--red:#D7263D;--hl:#FFE45C;--ok:#1E7A45;--okbg:#E2F5E9;--okink:#135C32;--nobg:#FDE8EA;--noink:#A8182B;--onok:#fff;--onno:#fff;--warnbg:#FFF1CC;--warnink:#6E4A00;--warn:#C98A00;--cardback:#1C2541;--m1:#F3D98E;--m2:#EECF78;--m3:#E9C665;--mink:#5C4A12;--mink2:#574612;--shadow:#B8C2CC}
+@media (prefers-color-scheme:dark){:root{--desk:#141A26;--paper:#1F2737;--ink:#E8ECF3;--ink2:#A3AEC4;--ink3:#8C97AE;--rule:#33405A;--red:#FF5C70;--hl:rgba(255,228,92,.38);--ok:#3FBF73;--okbg:#173B27;--okink:#A6EBC0;--nobg:#45202A;--noink:#FFB3BE;--onok:#06210F;--onno:#2A0509;--warnbg:#3B2F12;--warnink:#FFD98A;--warn:#E0A82E;--cardback:#3A4A6B;--m1:#6E5C2C;--m2:#665429;--m3:#5D4C24;--mink:#F6E7BA;--mink2:#E2CF98;--shadow:#0B0F17}}
 *{box-sizing:border-box;margin:0}
 html,body{background:var(--desk);color:var(--ink);font-family:'Gabarito','Anuphan',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body{min-height:100vh;min-height:100dvh}
@@ -135,7 +136,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outlin
 .mic.on{background:var(--red);color:#fff}
 @media (prefers-reduced-motion:no-preference){.mic.on{animation:pulse 1.2s ease-in-out infinite}}
 @keyframes pulse{50%{transform:scale(1.05)}}
-.w-ok{color:var(--okink);background:var(--okbg);border-radius:3px}.w-miss{color:var(--red);text-decoration:underline wavy;text-underline-offset:4px}
+.w-ok{color:var(--okink);background:var(--okbg);border-radius:3px}.w-near{color:var(--warnink);background:var(--warnbg);border-radius:3px}
+.why.is-unsure{background:var(--warnbg);box-shadow:inset 0 0 0 1.5px var(--warn)}.verdict.is-unsure{background:var(--warn);color:#1C1400}
+.w-miss{color:var(--red);text-decoration:underline wavy;text-underline-offset:4px}
 .why .muted{display:block;font-size:14px;margin-top:4px}
 .err{color:var(--red);font-size:14px;min-height:18px}
 
@@ -713,31 +716,63 @@ function speakHub(){CUR='hub';
 view('<div class="bar"><button class="x" data-act="home" aria-label="'+tx('Back to home','กลับหน้าหลัก')+'">×</button><span class="h1">'+tx('Speaking','ฝึกพูด')+'</span></div><div class="coach">'+dex(0,72)+'<div class="bubble">'+(SRC?tx('Pick a speaking drill. Start with Say it, then work up to Status update.','เลือกแบบฝึกพูด เริ่มจาก Say it แล้วค่อยไปถึง Status update'):tx('This browser can\'t listen to your voice. Try Chrome on Android or a computer, or Safari on iPhone.','เบราว์เซอร์นี้ฟังเสียงพูดไม่ได้ ลองใช้ Chrome บน Android หรือคอมพิวเตอร์ หรือ Safari บน iPhone'))+'</div></div><div class="hub">'+
 SPK_MODES.map((m,i)=>{const b=ST.best[m.id];return '<button class="hubc paper" data-act="play" data-m="'+m.id+'">'+art(m.id)+'<span class="hubt"><b>'+(i+1)+'. '+m.t+'</b><span class="muted">'+esc(tx(m.s,m.th))+'</span>'+(b!=null?'<span class="muted hubb">'+tx('Best: ','สถิติ: ')+b+'/'+m.n+'</span>':'')+'</span></button>'}).join('')+'</div><p class="muted" style="font-size:14px;line-height:1.5">'+tx('Your browser will ask to use the microphone. Speech is checked by your browser\'s speech service.','เบราว์เซอร์จะขออนุญาตใช้ไมค์ เสียงพูดจะถูกตรวจโดยบริการแปลงเสียงของเบราว์เซอร์')+'</p>')}
 
+/* ---------- speaking: matching ---------- */
+const N1=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],N10=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function numWord(n){n=+n;if(n<20)return N1[n];if(n<100)return N10[Math.floor(n/10)]+(n%10?' '+N1[n%10]:'');if(n<1000)return N1[Math.floor(n/100)]+' hundred'+(n%100?' '+numWord(n%100):'');if(n<1e6)return numWord(Math.floor(n/1000))+' thousand'+(n%1000?' '+numWord(n%1000):'');return String(n)}
+const CONTR=[[/\bcan't\b/g,'can not'],[/\bwon't\b/g,'will not'],[/n't\b/g,' not'],[/'re\b/g,' are'],[/'ve\b/g,' have'],[/'ll\b/g,' will'],[/\bi'm\b/g,'i am'],[/\b(it|that|there|he|she|what|who|here)'s\b/g,'$1 is'],[/\blet's\b/g,'let us']];
+const VAR={ok:'okay',alright:'all right'};
+function canon(t){t=' '+t.toLowerCase().replace(/[’‘]/g,"'").replace(/(\d),(\d{3})/g,'$1$2').replace(/%/g,' percent').replace(/-/g,' ')+' ';for(const [r,x] of CONTR)t=t.replace(r,x);t=t.replace(/\d+/g,m=>' '+numWord(m)+' ').replace(/\be mail\b/g,'email');return t.replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean).map(w=>VAR[w]||w)}
+const DM=w=>{try{return window.doubleMetaphone?window.doubleMetaphone(w):null}catch(e){return null}};
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function near(a,b){if(a===b)return true;if(a.length<3||b.length<3||Math.abs(a.length-b.length)>2)return false;const x=DM(a),y=DM(b);if(x&&y&&x[0]&&(x[0]===y[0]||x[0]===y[1]||x[1]===y[0]))return true;return Math.min(a.length,b.length)>=6&&lev(a,b)<=1}
+// LCS alignment: key words must match exactly, others may be phonetically close. Returns 0 miss, 1 exact, 2 close.
+function align2(a,b,key){const n=a.length,m=b.length,eq=(i,j)=>a[i]===b[j]?1:(!key.has(i)&&near(a[i],b[j]))?2:0;
+const d=Array.from({length:n+1},()=>new Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=eq(i,j)?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+const hit=new Array(n).fill(0);let i=0,j=0;while(i<n&&j<m){const e=eq(i,j);if(e&&d[i][j]===d[i+1][j+1]+1){hit[i]=e;i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}return hit}
+// Which target words carry the tense (the answer in its slot)
+function keyIdx(q){if(!q.src)return new Set();const pre=canon(q.src[0].split('___')[0].replace(/^[AB]: /,'')).length,len=canon(q.src[1]).length;return new Set(Array.from({length:len},(_,k)=>pre+k))}
+// Map display words to canonical tokens so contractions and numbers highlight correctly
+function wordHits(text,hit){let k=0;return text.split(' ').map(w=>{const n=canon(w).length;const hs=hit.slice(k,k+n);k+=n;return !n?1:hs.every(h=>h===1)?1:hs.every(h=>h)?2:0})}
+let NOBIAS=false;
+function bias(rec,q){try{if(NOBIAS||!('phrases' in rec)||typeof SpeechRecognitionPhrase!=='function')return false;const P=[];const add=(p,b)=>{if(p&&P.length<30)P.push(new SpeechRecognitionPhrase(p,b))};
+if(q.type==='fillsay')for(const o of [q.src[1],...q.src[2]])add(q.src[0].replace('___',o).replace(/^[AB]: /,''),2);
+else if(q.text)q.text.split(' ').forEach((w,i)=>{const c=w.replace(/[^A-Za-z]/g,'');if(i>0&&/[A-Z]/.test(c))add(c,3)});
+if(!P.length)return false;rec.phrases=P;return true}catch(e){return false}}
+
+// Helper verbs that change the tense if slipped in before the answer (e.g. 'have deployed')
+const AUX=new Set(['have','has','had','will','would','am','is','are','was','were','do','does','did','be','been','being','not']);
 /* ---------- speaking: checking ---------- */
-function evalSpeech(q,alts){const heard=alts[0]||'';
-if(q.type==='answer'){for(const a of alts){const h=normA(a);if(q.re.every(r=>r.test(h))&&!(q.not&&q.not.test(h)))return{pass:true,heard:a}}return{pass:false,heard}}
+function evalSpeech(q,alts,conf){const heard=alts[0]||'';const unsure=c=>c>0&&c<.55;
+if(q.type==='answer'){if(canon(heard).length<3)return{pass:false,heard,short:true};for(const a of alts){const h=normA(a);if(q.re.every(r=>r.test(h))&&!(q.not&&q.not.test(h)))return{pass:true,heard:a}}return{pass:false,heard,unsure:unsure(conf)}}
 if(q.type==='status'){const h=normA(alts.join(' '));const PPC=/\b(?:have|has|'ve|'s)\s+been\s+\w+ing\b/g;const ck={d:RE_DONE.test(h.replace(PPC,' ')),g:RE_DOING.test(h)||PPC.test(h),n:RE_NEXT.test(h)};return{pass:ck.d&&ck.g&&ck.n,ck,heard:alts.join(' ')}}
-const target=normW(q.text);let best=null;
-for(const a of alts){const w=normW(a);const hit=align(target,w);const pct=Math.round(hit.filter(Boolean).length/target.length*100);const verb=q.type==='fillsay'?hasSeq(w,[...normW(q.src[0].split('___')[0]).slice(-1),...normW(q.src[1]),...normW(q.src[0].split('___')[1]).slice(0,1)]):true;const pass=q.type==='fillsay'?verb&&pct>=70:pct>=80;const r={pct,hit,heard:a,verb,pass};if(!best||(r.pass&&!best.pass)||(r.pass===best.pass&&pct>best.pct))best=r}
-return best}
+const target=canon(q.text),key=keyIdx(q);let best=null;
+for(const a of alts){const w=canon(a);const hit=align2(target,w,key);const pct=Math.round(hit.filter(Boolean).length/target.length*100);
+let verb=true;if(q.src){const ans=canon(q.src[1]),pre=canon(q.src[0].split('___')[0].replace(/^[AB]: /,'')).slice(-1)[0];verb=false;
+for(let i=0;i+ans.length<=w.length&&!verb;i++)if(ans.every((x,k)=>w[i+k]===x)){const b=w[i-1];verb=!(b&&AUX.has(b)&&b!==pre)}}
+const pass=q.type==='fillsay'?verb&&pct>=70:verb&&pct>=80;const r={pct,hit,heard:a,verb,pass,near:hit.some(h=>h===2)};
+if(!best||(r.pass&&!best.pass)||(r.pass===best.pass&&pct>best.pct))best=r}
+if(best&&!best.pass)best.unsure=unsure(conf);return best}
 
 /* ---------- speaking: screen ---------- */
 function renderSpk(res){const q=G.qs[G.i];const T=q.type;let card='',hint='',fb='';
 const words=q.text?q.text.split(' '):[];
-const marked=()=>'<div class="typed" id="sent">'+brk(words.map((w,k)=>'<span class="'+(res.hit[k]?'w-ok':'w-miss')+'">'+esc(w)+'</span>').join(' '))+'</div>';
+const marked=()=>{const wh=wordHits(q.text,res.hit);return '<div class="typed" id="sent">'+brk(words.map((w,k)=>'<span class="'+(wh[k]===1?'w-ok':wh[k]===2?'w-near':'w-miss')+'">'+esc(w)+'</span>').join(' '))+'</div>'};
 if(T==='say'){card=res?marked():'<div class="typed" id="sent">'+esc(q.text)+'</div>';hint=tx('Tap the mic, then read the sentence aloud.','แตะไมค์ แล้วอ่านประโยคออกเสียง')}
 if(T==='fillsay'){card=res?marked():'<div class="typed" id="sent">'+brk(withSlot(q.src[0],q.src[4],'<span class="blank"></span>',true))+'</div>';hint=tx('Say the whole sentence. Choose the verb yourself.','พูดทั้งประโยค เลือกคำกริยาเอง')}
 if(T==='shadow'){card=res?marked():'<div class="aud" id="sent"><button class="play" data-act="play1" aria-label="'+tx('Play the sentence','ฟังประโยค')+'">'+SPK+'<span>'+tx('Play','ฟัง')+'</span></button><button class="listen" data-act="play2">'+tx('Slower','ช้าลง')+'</button></div>';hint=tx('Listen first, then say exactly what you heard.','ฟังก่อน แล้วพูดตามให้เหมือนที่ได้ยิน')}
 if(T==='answer'){card='<div class="qlbl">'+tx('Your colleague asks','เพื่อนร่วมงานถาม')+'</div><div class="typed" id="sent">'+esc(q.q)+'</div>'+listen(q.q);hint=tx('Answer out loud in a full sentence.','ตอบออกเสียงเป็นประโยคเต็ม')}
 if(T==='status'){card='<div class="qlbl">'+esc(q.c)+'</div><ul class="stl"><li><span class="stk">'+tx('Done','เสร็จแล้ว')+'</span>'+esc(q.d)+'</li><li><span class="stk">'+tx('Doing','กำลังทำ')+'</span>'+esc(q.g)+'</li><li><span class="stk">'+tx('Next','จะทำ')+'</span>'+esc(q.n)+'</li></ul>';hint=tx('Give your update in 2 or 3 sentences. Tap the mic again when you finish.','รายงานสั้นๆ 2–3 ประโยค พูดจบแล้วแตะไมค์อีกครั้ง')}
 if(res){const ok=res.pass;let head='',body='';
-if(T==='say'||T==='shadow'){head=ok?tx('Clear. ','ชัดเจน ')+res.pct+tx('% matched.','% ตรงกัน'):res.pct+tx('% matched. Try the red words again.','% ตรงกัน ลองพูดคำสีแดงอีกครั้ง')}
+if(T==='say'||T==='shadow'){head=ok?tx('Clear. ','ชัดเจน ')+res.pct+tx('% matched.','% ตรงกัน'):!res.verb?tx('Say the verb exactly: "','พูดคำกริยาให้ตรง: "')+(q.src?q.src[1]:'')+'"':res.pct+tx('% matched. Try the red words again.','% ตรงกัน ลองพูดคำสีแดงอีกครั้ง')}
 if(T==='fillsay'){head=!res.verb?tx('Check the verb. The answer is "','ดูคำกริยาอีกที คำตอบคือ "')+q.src[1]+'"':ok?tx('Right verb, said clearly.','คำกริยาถูก พูดชัดเจน'):tx('Right verb. Some words weren\'t clear.','คำกริยาถูก แต่บางคำยังไม่ชัด');body='<div class="muted">'+esc(TN[q.tense])+'</div>'}
-if(T==='answer'){head=ok?tx('Good answer. It uses the ','ตอบดี ใช้ ')+TN[q.t].toLowerCase()+'.':tx('Try again with the ','ลองใหม่ด้วย ')+TN[q.t].toLowerCase()+'.';body='<div class="ex2">'+tx('Example: ','ตัวอย่าง: ')+esc(q.m)+'</div>'+listen(q.m)}
+if(T==='answer'&&res.short){head=tx('Answer in a full sentence, not just yes or no.','ตอบเป็นประโยคเต็ม ไม่ใช่แค่ yes หรือ no');body='<div class="ex2">'+tx('Example: ','ตัวอย่าง: ')+esc(q.m)+'</div>'+listen(q.m)}
+else if(T==='answer'){head=ok?tx('Good answer. It uses the ','ตอบดี ใช้ ')+TN[q.t].toLowerCase()+'.':tx('Try again with the ','ลองใหม่ด้วย ')+TN[q.t].toLowerCase()+'.';body='<div class="ex2">'+tx('Example: ','ตัวอย่าง: ')+esc(q.m)+'</div>'+listen(q.m)}
 if(T==='status'){head=ok?tx('Great update. All three parts are there.','รายงานครบทั้ง 3 ส่วน'):tx('Almost. Add the missing part.','เกือบแล้ว เติมส่วนที่ขาด');
 const row=(k,l,f)=>'<li class="'+(res.ck[k]?'okk':'nok')+'">'+(res.ck[k]?'✓ ':'✗ ')+l+' <span class="muted">'+f+'</span></li>';
 body='<ul class="ckl">'+row('d',tx('Done','เสร็จแล้ว'),'have/has + V3')+row('g',tx('Doing','กำลังทำ'),'am/is/are + V-ing')+row('n',tx('Next','จะทำ'),'will / going to')+'</ul><div class="ex2">'+tx('Example: ','ตัวอย่าง: ')+esc(q.m)+'</div>'+listen(q.m)}
-fb='<div class="why '+(ok?'is-ok':'is-no')+'">'+verdict(ok,esc(head))+body+'<span class="muted">'+tx('I heard: "','ที่ได้ยิน: "')+esc(res.heard)+'"</span></div>'}
+if(!ok&&res.unsure){head=tx('I\'m not sure I heard you clearly. Try again a little slower, closer to the mic.','ไม่แน่ใจว่าได้ยินชัดไหม ลองพูดช้าลงอีกนิดและใกล้ไมค์ขึ้น')}
+if(res.near)body+='<div class="muted">'+tx('Yellow words were close. Say them a little more clearly.','คำสีเหลืองใกล้เคียงแล้ว ลองพูดให้ชัดขึ้นอีกนิด')+'</div>';
+fb='<div class="why '+(ok?'is-ok':res.unsure?'is-unsure':'is-no')+'">'+(ok?verdict(true,esc(head)):res.unsure?'<span class="verdict is-unsure" role="status">? '+esc(head)+'</span>':verdict(false,esc(head)))+body+'<span class="muted">'+tx('I heard: "','ที่ได้ยิน: "')+esc(res.heard)+'"</span></div>'}
 const mood=res?(res.pass?1:2):3;const line=res?(res.pass?pickLine([tx('Sounds good.','ฟังดีมาก'),tx('Nicely said.','พูดได้ดี'),tx('Clear and natural.','ชัดและเป็นธรรมชาติ')]):tx('Almost. Listen once, then try again.','เกือบแล้ว ฟังตัวอย่างหนึ่งรอบแล้วลองใหม่')):hint;
 view(topbar()+'<div class="coach">'+dex(mood,72)+'<div class="bubble">'+line+'</div></div><div class="card">'+card+'</div>'+((T==='say'||T==='fillsay')&&!res?'':(T==='say'||T==='fillsay'||T==='shadow')&&res?'<div>'+listen(q.text)+'</div>':'')+(T==='say'&&!res?'<div>'+listen(q.text)+'</div>':'')+
 '<button class="mic" data-act="mic" aria-label="'+tx('Start speaking','เริ่มพูด')+'">'+MIC+'<span id="micl">'+(res?tx('Try again','ลองอีกครั้ง'):tx('Tap to speak','แตะเพื่อพูด'))+'</span></button><p class="err" id="err" role="alert"></p>'+fb+(res?'<button class="btn btn-ink" data-act="next" style="width:100%">'+(G.i===G.qs.length-1?tx('See results','ดูผลคะแนน'):tx('Next','ต่อไป'))+'</button>':''),true);
@@ -747,13 +782,13 @@ const MIC='<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" fi
 function mic(){if(!SRC||!G||!G.qs)return;const q=G.qs[G.i];if(!q||!SPKT.has(q.type))return;const btn=document.querySelector('.mic');const err=$('#err');
 if(REC){try{REC.stop()}catch(e){}return}
 try{speechSynthesis.cancel()}catch(e){}
-try{REC=new SRC();REC.lang='en-US';REC.interimResults=false;REC.maxAlternatives=3;REC.continuous=q.type==='status'}catch(e){err.textContent=tx('Speech input isn\'t available here.','ใช้การพูดที่นี่ไม่ได้');return}
-btn.classList.add('on');$('#micl').textContent=tx('Listening... tap to stop','กำลังฟัง... แตะเพื่อหยุด');err.textContent='';let parts=[],alts=null,done=false;
+try{REC=new SRC();REC.lang='en-US';REC.interimResults=false;REC.maxAlternatives=3;REC.continuous=q.type==='status';REC.__biased=bias(REC,q)}catch(e){err.textContent=tx('Speech input isn\'t available here.','ใช้การพูดที่นี่ไม่ได้');return}
+btn.classList.add('on');$('#micl').textContent=tx('Listening... tap to stop','กำลังฟัง... แตะเพื่อหยุด');err.textContent='';let parts=[],alts=null,done=false,conf=0;
 const finish=()=>{if(done)return;done=true;REC=null;const list=q.type==='status'?(parts.length?[parts.join(' ')]:[]):(alts||[]);if(!list.length){const b=document.querySelector('.mic');if(b){b.classList.remove('on');$('#micl').textContent=tx('Tap to speak','แตะเพื่อพูด')}return}
-const res=evalSpeech(q,list);q.tries=(q.tries||0)+1;if(res.pass&&!q.passed){q.passed=true;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else if(!res.pass&&q.tries===1){G.run=0}
+const res=evalSpeech(q,list,conf);q.tries=(q.tries||0)+1;if(res.pass&&!q.passed){q.passed=true;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else if(!res.pass&&!res.unsure&&q.tries===1){G.run=0}
 if(!q.passed&&!G.missed.includes(q))G.missed.push(q);if(q.passed)G.missed=G.missed.filter(x=>x!==q);renderSpk(res)};
-REC.onresult=e=>{if(q.type==='status'){for(let k=e.resultIndex||0;k<e.results.length;k++){const r=e.results[k];if(r.isFinal!==false)parts.push(r[0].transcript)}}else{alts=Array.from(e.results[0]).map(a=>a.transcript);finish()}};
-REC.onerror=e=>{const c=e.error;err.textContent=c==='not-allowed'||c==='service-not-allowed'?tx('Microphone access is blocked. Allow it in your browser settings, then try again.','ไมค์ถูกบล็อกอยู่ เปิดสิทธิ์ในการตั้งค่าเบราว์เซอร์แล้วลองใหม่'):c==='no-speech'?tx('I didn\'t hear anything. Try again a little louder.','ไม่ได้ยินเสียง ลองพูดดังขึ้นอีกนิด'):c==='network'?tx('Speech check needs an internet connection.','การตรวจเสียงพูดต้องต่ออินเทอร์เน็ต'):tx('Something went wrong. Try again.','มีบางอย่างผิดพลาด ลองอีกครั้ง')};
+REC.onresult=e=>{if(q.type==='status'){for(let k=e.resultIndex||0;k<e.results.length;k++){const r=e.results[k];if(r.isFinal!==false)parts.push(r[0].transcript)}}else{alts=Array.from(e.results[0]).map(a=>a.transcript);conf=(e.results[0][0]&&e.results[0][0].confidence)||0;finish()}};
+REC.onerror=e=>{const c=e.error;if(c==='phrases-not-supported'&&REC&&REC.__biased){done=true;REC=null;NOBIAS=true;setTimeout(mic,50);return}err.textContent=c==='not-allowed'||c==='service-not-allowed'?tx('Microphone access is blocked. Allow it in your browser settings, then try again.','ไมค์ถูกบล็อกอยู่ เปิดสิทธิ์ในการตั้งค่าเบราว์เซอร์แล้วลองใหม่'):c==='no-speech'?tx('I didn\'t hear anything. Try again a little louder.','ไม่ได้ยินเสียง ลองพูดดังขึ้นอีกนิด'):c==='network'?tx('Speech check needs an internet connection.','การตรวจเสียงพูดต้องต่ออินเทอร์เน็ต'):tx('Something went wrong. Try again.','มีบางอย่างผิดพลาด ลองอีกครั้ง')};
 REC.onend=finish;
 try{REC.start()}catch(e){REC=null;btn.classList.remove('on');err.textContent=tx('Couldn\'t start the microphone. Try again.','เปิดไมค์ไม่ได้ ลองอีกครั้ง')}}
 
