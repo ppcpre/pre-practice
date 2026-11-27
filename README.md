@@ -8,7 +8,14 @@ Speaking drills need a browser with speech recognition (Chrome on Android or des
 
 ## Layout
 
-- `public/` — the app (served as the site root)
+- `public/` — the app (served as the site root), no build step
+  - `index.html` — page shell
+  - `css/app.css` — all styles
+  - `js/data.js` — questions, sentence-builder items, signal words, cheat sheet, game modes
+  - `js/speech.js` — speaking drills: questions, status scenarios, text matching and checking (no DOM)
+  - `js/app.js` — screens, games, storage, sync, mic test
+  - `privacy.html` — privacy page (also the privacy policy URL for the Google sign-in consent screen)
+  - `vendor/` — bundled Firebase SDK and double-metaphone
 - `scripts/check.mjs` — validates the question data and PWA files
 - `.github/workflows/ci.yml` — on every push and pull request: runs the check, then Lighthouse
 - `lighthouserc.json` — Lighthouse thresholds (accessibility and best practices fail the build; performance and SEO warn)
@@ -39,7 +46,7 @@ All free and in the browser: the Web Speech API turns speech into text (up to 3 
 
 ## Updating the app
 
-Edit files in `public/`, bump `CACHE` in `public/sw.js` (for example `tensetime-v3`) so installed copies refresh, run `node scripts/check.mjs`, then push. The Lighthouse report is attached to each CI run as an artifact.
+Edit files in `public/` (new questions go in `js/data.js`), bump `CACHE` in `public/sw.js` (for example `tensetime-v3`) so installed copies refresh, run `node scripts/check.mjs`, then push. The Lighthouse report is attached to each CI run as an artifact.
 
 ## Google sign-in (Firebase)
 

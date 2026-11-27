@@ -5,15 +5,11 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 global.window = {};
 require(path.join(root, 'public/vendor/phonetic.js'));
-const js = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8').split('<script>')[1].split('</script>')[0];
-const pick = (a, b) => { const i = js.indexOf(a), j = js.indexOf(b, i); if (i < 0 || j < 0) throw new Error('missing ' + a); return js.slice(i, j); };
-const grab = (n) => 'const ' + n + '=' + js.match(new RegExp('const ' + n + '=(.*?);\\n'))[1] + ';';
-const src = ['PPV', 'RE_DONE', 'RE_DOING', 'RE_NEXT', 'RE_WILL', 'RE_GT', 'RE_PAST', 'NO_PERF'].map(grab).join('\n') +
-  "\nconst normA=t=>' '+t.toLowerCase().replace(/[’]/g,\"'\").replace(/[^a-z0-9' ]+/g,' ').replace(/\\s+/g,' ').trim()+' ';\n" +
-  pick('/* ---------- speaking: matching ---------- */', '/* ---------- speaking: screen ---------- */') +
-  '\nreturn {evalSpeech};';
+const read = (f) => fs.readFileSync(path.join(root, 'public', f), 'utf8');
+const js = read('js/data.js') + '\n' + read('js/speech.js');
+const src = js + '\nreturn {evalSpeech};';
 const { evalSpeech } = new Function(src)();
-const BANK = (0, eval)(js.match(/const BANK=(\[[\s\S]*?\n\]);/)[1]);
+const BANK = new Function(read('js/data.js') + '\nreturn BANK;')();
 const fail = [];
 const mk = (s, a, w, type) => ({ type, src: [s, a, w, 'pa', ''], text: s.replace('___', a).replace(/^[AB]: /, '') });
 const D = ['We ___ the fix yesterday.', 'deployed', ['have deployed', 'deploy', 'are deploying']];

@@ -2,8 +2,12 @@
 import { readFileSync, existsSync } from 'node:fs';
 const fail = [];
 const html = readFileSync('public/index.html', 'utf8');
-const js = html.split('<script>')[1]?.split('</script>')[0] ?? '';
-try { new Function(js); } catch (e) { fail.push('Script syntax error: ' + e.message); }
+const JS_FILES = ['js/data.js', 'js/speech.js', 'js/app.js'];
+const parts = JS_FILES.map((f) => { try { return readFileSync('public/' + f, 'utf8'); } catch (e) { fail.push('missing public/' + f); return ''; } });
+JS_FILES.forEach((f, i) => { try { new Function(parts[i]); } catch (e) { fail.push(f + ' syntax error: ' + e.message); } });
+for (const f of JS_FILES) if (!html.includes('src="' + f + '"')) fail.push('index.html does not load ' + f);
+if (!html.includes('href="css/app.css"')) fail.push('index.html does not load css/app.css');
+const js = parts.join('\n');
 const grab = name => { const m = js.match(new RegExp('const ' + name + '=(\\[[\\s\\S]*?\\n\\]);')); return m ? (0, eval)(m[1]) : null; };
 const TENSES = ['ps', 'pc', 'pa', 'pp', 'ppc', 'wi', 'gt'];
 const BANK = grab('BANK'), BUILD = grab('BUILD');
@@ -50,7 +54,7 @@ if (mf) {
   }
 }
 if (!html.includes('rel="manifest"')) fail.push('index.html does not link the manifest');
-if (!/serviceWorker[\s\S]{0,80}register\(/.test(html)) fail.push('index.html does not register the service worker');
+if (!/serviceWorker[\s\S]{0,120}register\(/.test(js)) fail.push('app does not register the service worker');
 const sw = readFileSync('public/sw.js', 'utf8');
 for (const f of (sw.match(/'\.\/[^']+'/g) || []).map(x => x.slice(3, -1)).filter(Boolean))
   if (!existsSync('public/' + f)) fail.push('sw.js caches missing file: ' + f);

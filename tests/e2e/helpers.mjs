@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 // Pull the question data straight from the app so tests always match it.
-const html = readFileSync(new URL('../../public/index.html', import.meta.url), 'utf8');
-const js = html.split('<script>')[1].split('</script>')[0];
+const js = ['data.js', 'speech.js', 'app.js'].map((f) => readFileSync(new URL('../../public/js/' + f, import.meta.url), 'utf8')).join('\n');
 const grab = (re) => (0, eval)('(' + js.match(re)[1] + ')');
 export const BANK = grab(/const BANK=(\[[\s\S]*?\n\]);/);
 export const BUILD = grab(/const BUILD=(\[[\s\S]*?\n\]);/);
