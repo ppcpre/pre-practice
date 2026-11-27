@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700&family=Anuphan:wght@400;500;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--desk:#D9E1E8;--paper:#FBFAF5;--ink:#1C2541;--ink2:#4A5675;--ink3:#687489;--rule:#C9D4E5;--or:#FF8A3D;--onor:#1C2541;--red:#D7263D;--hl:#FFE45C;--m1:#F3D98E;--m2:#EECF78;--m3:#E9C665;--mink:#5C4A12;--mink2:#574612;--shadow:#B8C2CC}
-@media (prefers-color-scheme:dark){:root{--desk:#141A26;--paper:#1F2737;--ink:#E8ECF3;--ink2:#A3AEC4;--ink3:#8C97AE;--rule:#33405A;--red:#FF5C70;--hl:rgba(255,228,92,.38);--m1:#6E5C2C;--m2:#665429;--m3:#5D4C24;--mink:#F6E7BA;--mink2:#E2CF98;--shadow:#0B0F17}}
+:root{--desk:#D9E1E8;--paper:#FBFAF5;--ink:#1C2541;--ink2:#4A5675;--ink3:#687489;--rule:#C9D4E5;--or:#FF8A3D;--onor:#1C2541;--red:#D7263D;--hl:#FFE45C;--ok:#1E7A45;--okbg:#E2F5E9;--okink:#135C32;--nobg:#FDE8EA;--noink:#A8182B;--onok:#fff;--onno:#fff;--cardback:#1C2541;--m1:#F3D98E;--m2:#EECF78;--m3:#E9C665;--mink:#5C4A12;--mink2:#574612;--shadow:#B8C2CC}
+@media (prefers-color-scheme:dark){:root{--desk:#141A26;--paper:#1F2737;--ink:#E8ECF3;--ink2:#A3AEC4;--ink3:#8C97AE;--rule:#33405A;--red:#FF5C70;--hl:rgba(255,228,92,.38);--ok:#3FBF73;--okbg:#173B27;--okink:#A6EBC0;--nobg:#45202A;--noink:#FFB3BE;--onok:#06210F;--onno:#2A0509;--cardback:#3A4A6B;--m1:#6E5C2C;--m2:#665429;--m3:#5D4C24;--mink:#F6E7BA;--mink2:#E2CF98;--shadow:#0B0F17}}
 *{box-sizing:border-box;margin:0}
 html,body{background:var(--desk);color:var(--ink);font-family:'Gabarito','Anuphan',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body{min-height:100vh;min-height:100dvh}
@@ -80,7 +80,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outlin
 .links{display:flex;justify-content:center;gap:18px}
 .tbs{padding:6px 16px}.tb{padding:10px 0;border-bottom:1px solid var(--rule)}.tb:last-child{border:none}
 .tbh{display:flex;justify-content:space-between;gap:8px;font-size:15px}.tbh .muted{font-size:13px}
-.tbt{height:8px;border-radius:9px;background:var(--rule);margin-top:6px;overflow:hidden}.tbt div{height:100%;background:var(--ink);border-radius:9px}.tbt div.lo{background:var(--red)}
+.tbt{height:8px;border-radius:9px;background:var(--rule);margin-top:6px;overflow:hidden}.tbt div{height:100%;background:var(--ink);border-radius:9px}.tbt div.lo{background:var(--red)}.tbt div.hi{background:var(--ok)}
 .hr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;margin-top:8px;font-size:15px}
 .hr b{display:block;font-weight:500}.hr .muted{font-size:13px}.hs{font-weight:700;font-size:17px;white-space:nowrap}
 .lang{display:flex;gap:2px;align-self:flex-start;background:var(--paper);border-radius:999px;padding:3px;box-shadow:0 1px 0 var(--shadow);position:relative;z-index:2}
@@ -101,16 +101,22 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outlin
 .hl{background:linear-gradient(transparent 38%,var(--hl) 38% 90%,transparent 90%)}
 .blank{display:inline-block;min-width:100px;border-bottom:2.5px solid var(--ink);height:22px;vertical-align:-2px}
 .fill{border-bottom:2.5px solid var(--ink);font-weight:700}
+.fill.good{color:var(--okink);background:var(--okbg);border-bottom-color:var(--ok);border-radius:3px 3px 0 0;padding:0 2px}
 .bad{color:var(--red);text-decoration:line-through;text-decoration-thickness:2px}
 .flag{color:var(--red);font-weight:700;border-bottom:2.5px dashed var(--red)}
 .prompt{font-size:15px;color:var(--ink2)}
 .opts{display:flex;flex-direction:column;gap:8px}
 .op{display:flex;gap:12px;align-items:center;text-align:left;background:var(--paper);border-radius:12px;padding:12px 14px;font-size:17px;min-height:54px;box-shadow:0 1px 0 var(--shadow)}
 .op b{width:28px;height:28px;flex-shrink:0;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500}
-.op.ok{background:var(--ink);color:var(--paper)}.op.ok b{box-shadow:inset 0 0 0 1.5px var(--or);color:var(--or)}
-.op.no{box-shadow:inset 0 0 0 2px var(--red);color:var(--red)}.op.no span{text-decoration:line-through}.op.no b{box-shadow:inset 0 0 0 1.5px var(--red)}
+.op.ok{background:var(--okbg);color:var(--okink);box-shadow:inset 0 0 0 2.5px var(--ok);font-weight:700}.op.ok b{background:var(--ok);color:var(--onok);box-shadow:none;font-size:16px}
+.op.no{background:var(--nobg);box-shadow:inset 0 0 0 2.5px var(--red);color:var(--noink)}.op.no span{text-decoration:line-through}.op.no b{background:var(--red);color:var(--onno);box-shadow:none;font-size:15px}
 .op.dim{opacity:.5}
 .why{font-size:15px;line-height:1.5;padding:12px 14px;border-radius:12px;background:var(--paper)}
+.why.is-ok{background:var(--okbg);box-shadow:inset 0 0 0 1.5px var(--ok)}.why.is-no{background:var(--nobg);box-shadow:inset 0 0 0 1.5px var(--red)}
+.why .listen{display:flex;width:max-content}
+.verdict{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:16px;padding:5px 12px;border-radius:999px}
+.verdict.is-ok{background:var(--ok);color:var(--onok)}.verdict.is-no{background:var(--red);color:var(--onno)}
+.prompt .verdict{margin:2px 0}.why .verdict{margin-bottom:8px}
 .why b{display:block;font-size:16px;margin-bottom:2px}
 .listen{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 12px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--ink);font-size:14px;font-weight:500;min-height:36px}
 .aud{display:flex;align-items:center;gap:12px;min-height:76px}
@@ -120,7 +126,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outlin
 .mic.on{background:var(--red);color:#fff}
 @media (prefers-reduced-motion:no-preference){.mic.on{animation:pulse 1.2s ease-in-out infinite}}
 @keyframes pulse{50%{transform:scale(1.05)}}
-.w-ok{color:var(--ink)}.w-miss{color:var(--red);text-decoration:underline wavy;text-underline-offset:4px}
+.w-ok{color:var(--okink);background:var(--okbg);border-radius:3px}.w-miss{color:var(--red);text-decoration:underline wavy;text-underline-offset:4px}
 .why .muted{display:block;font-size:14px;margin-top:4px}
 .err{color:var(--red);font-size:14px;min-height:18px}
 
@@ -132,11 +138,10 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outlin
 
 .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mc{aspect-ratio:1/1.05;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:15px;line-height:1.2;background:var(--ink);color:var(--paper);box-shadow:0 1px 0 var(--shadow)}
-.mc.back{background-image:repeating-linear-gradient(45deg,transparent 0 8px,rgba(255,255,255,.07) 8px 16px)}
+.mc.back{background-color:var(--cardback);color:#fff;background-image:repeating-linear-gradient(45deg,transparent 0 8px,rgba(255,255,255,.07) 8px 16px)}
 .mc.face{background:var(--paper);color:var(--ink)}
 .mc.face.sig{font-family:'Courier Prime',monospace;font-weight:700}
-.mc.done{background:var(--hl);color:#1C2541}
-@media (prefers-color-scheme:dark){.mc.done{background:#FFE45C}}
+.mc.done{background:var(--okbg);color:var(--okink);box-shadow:inset 0 0 0 2px var(--ok)}
 
 .lives{display:flex;gap:4px;color:var(--red);font-size:18px}
 .clockbig{font-family:'Courier Prime',monospace;font-weight:700;font-size:22px}
@@ -571,7 +576,7 @@ qs=chosen.map(b=>{const r=R();return r<.5?qQuick(b,R):r<.75?qDetective(b,R):qFix
 const weak=TK.filter(k=>T[k]&&T[k].n>=3&&(T[k].c+1)/(T[k].n+2)<.8).sort((a,b)=>(T[a].c+1)/(T[a].n+2)-(T[b].c+1)/(T[b].n+2)).slice(0,2);
 if(qs[0])qs[0].hint=seen<10?''+tx('I need a few more answers to spot your weak tenses. Mixing everything for now.','ขอข้อมูลอีกสักหน่อยถึงจะรู้ว่าอ่อน tense ไหน รอบนี้คละทุก tense ไปก่อน')+'':!weak.length?''+tx('No weak spots right now. Here\'s a balanced mix.','ตอนนี้ยังไม่มีจุดอ่อน รอบนี้คละให้เท่าๆ กัน')+'':tx('Focus today: '+weak.map(k=>TN[k].toLowerCase()).join(' and ')+'.','วันนี้เน้น '+weak.map(k=>TN[k]).join(' และ '))}
 if(mode==='listen'){if(!canSpeak)return unsupported('listen');qs=pick(BK,10).map(b=>{const q=qQuick(b,R,false);q.audio=true;q.prompt=''+tx('Which verb did you hear?','ได้ยินคำกริยาอะไร')+'';q.hint=''+tx('Listen. Replay as often as you like.','ฟังให้ดี กดฟังซ้ำได้ไม่จำกัด')+'';return q})}
-if(mode==='speak'){if(!SRC)return unsupported('speak');qs=pick(BK.filter(b=>!/[0-9]|a\.m\.|p\.m\./.test(b[0])),8).map(b=>({type:'say',src:b,tense:b[3],text:b[0].replace('___',b[1]).replace(/^[AB]: /,'')}))}
+if(mode==='speak'){if(!SRC)return unsupported('speak');qs=pick(BK.filter(b=>!/[0-9]|a\.m\.|p\.m\.|B: /.test(b[0])),8).map(b=>({type:'say',src:b,tense:b[3],text:b[0].replace('___',b[1]).replace(/^[AB]: /,'')}))}
 if(mode==='review'){const M=ST.mistakes||{};const out=[];for(const k of shuf([...Object.keys(M),...dueKeys()])){const id=k.slice(2);if(k[0]==='b'){const b=BANK.find(x=>x[0]===id);if(b)out.push(Math.random()<.5?qQuick(b,R):qFix(b,R));else delete M[k]}else{const b=BUILD.find(x=>x[0]===id);if(b)out.push(qBuild(b,R));else delete M[k]}if(out.length>=10)break}save();if(!out.length)return emptyReview();qs=out}
 if(mode==='attack'){qs=[];G={mode,qs,pool:BK,i:0,score:0,run:0,bestRun:0,lives:3,end:Date.now()+60000,missed:[]};return nextAttack()}
 G={mode,qs,i:0,score:0,run:0,bestRun:0,missed:[]};ask()}
@@ -579,14 +584,15 @@ function topbar(){const n=G.qs.length;return '<div class="bar"><button class="x"
 function ask(){const q=G.qs[G.i];G.locked=false;
 if(q.type==='build'){G.placed=[];G.kept=false;return renderBuild()}
 if(q.type==='say')return renderSpeak();
-view(topbar()+'<div class="coach">'+dex(3,72)+'<div class="bubble">'+esc(q.hint)+'</div></div><div class="card">'+(q.audio?'<div class="aud" id="sent"><button class="play" data-act="play1" aria-label="Play the sentence">'+SPK+'<span>'+tx('Play</span>','ฟัง</span>')+'</button><button class="listen" data-act="play2">'+tx('Slower</button>','ช้าลง</button>')+'</div>':'<div class="typed" id="sent">'+q.html+'</div>')+'</div><p class="prompt">'+esc(q.prompt)+'</p><div class="opts" id="opts">'+q.opts.map((o,i)=>'<button class="op" data-act="ans" data-i="'+i+'"><b>'+'ABCD'[i]+'</b><span>'+esc(o)+'</span></button>').join('')+'</div><div id="after"></div>');if(q.audio)speak(fullText(q))}
+view(topbar()+'<div class="coach">'+dex(3,72)+'<div class="bubble">'+esc(q.hint)+'</div></div><div class="card">'+(q.audio?'<div class="aud" id="sent"><button class="play" data-act="play1" aria-label="Play the sentence">'+SPK+'<span>'+tx('Play</span>','ฟัง</span>')+'</button><button class="listen" data-act="play2">'+tx('Slower</button>','ช้าลง</button>')+'</div>':'<div class="typed" id="sent">'+brk(q.html)+'</div>')+'</div><p class="prompt">'+esc(q.prompt)+'</p><div class="opts" id="opts">'+q.opts.map((o,i)=>'<button class="op" data-act="ans" data-i="'+i+'"><b>'+'ABCD'[i]+'</b><span>'+esc(o)+'</span></button>').join('')+'</div><div id="after"></div>');if(q.audio)speak(fullText(q))}
 function answer(i){if(G.locked)return;G.locked=true;const q=G.qs[G.i],o=q.opts[i],ok=o===q.ans;
 record(ok,q);
-document.querySelectorAll('.op').forEach((b,j)=>{const v=q.opts[j];if(v===q.ans)b.classList.add('ok');else if(j===i)b.classList.add('no');else b.classList.add('dim');b.disabled=true});
-if(q.audio){const c=$('#sent');c.className='typed';c.innerHTML=withSlot(q.src[0],q.src[4],'<span class="fill">'+esc(q.ans)+'</span>',true)}
-const sl=document.querySelector('[data-slot]');if(sl){sl.className='fill';sl.textContent=q.ans}
+document.querySelectorAll('.op').forEach((b,j)=>{const v=q.opts[j];if(v===q.ans){b.classList.add('ok');b.querySelector('b').textContent='✓'}else if(j===i){b.classList.add('no');b.querySelector('b').textContent='✗'}else b.classList.add('dim');b.disabled=true});
+const pr=document.querySelector('.prompt');if(pr)pr.innerHTML=ok?verdict(true,tx('Correct','ถูกต้อง')):verdict(false,tx('Not quite','ยังไม่ถูก'))+' <span class="muted">'+tx('Answer: ','คำตอบ: ')+'<b>'+esc(q.ans)+'</b></span>';
+if(q.audio){const c=$('#sent');c.className='typed';c.innerHTML=brk(withSlot(q.src[0],q.src[4],'<span class="fill good">'+esc(q.ans)+'</span>',true))}
+const sl=document.querySelector('[data-slot]');if(sl){sl.className='fill good';sl.textContent=q.ans}
 const c=document.querySelector('.coach');c.innerHTML=dex(ok?1:2,72)+'<div class="bubble">'+(ok?pickLine([''+tx('Nice one.','เยี่ยม')+'',''+tx('Spot on.','ถูกเป๊ะ')+'',''+tx('Exactly right.','ถูกต้อง')+'',''+tx('You got it.','ใช่เลย')+'']):''+tx('Not quite. Here\'s why.','ยังไม่ใช่ ดูเหตุผลด้านล่าง')+'')+'</div>';
-$('#after').innerHTML='<div class="why"><b>'+esc(TN[q.tense])+'</b>'+esc(whyText(q))+listen(fullText(q))+'</div><button class="btn btn-ink" data-act="next" style="margin-top:12px;width:100%">'+(G.i===G.qs.length-1?''+tx('See results','ดูผลคะแนน')+'':''+tx('Next question','ข้อต่อไป')+'')+'</button>';
+$('#after').innerHTML='<div class="why '+(ok?'is-ok':'is-no')+'"><b>'+esc(TN[q.tense])+'</b>'+esc(whyText(q))+listen(fullText(q))+'</div><button class="btn btn-ink" data-act="next" style="margin-top:12px;width:100%">'+(G.i===G.qs.length-1?''+tx('See results','ดูผลคะแนน')+'':''+tx('Next question','ข้อต่อไป')+'')+'</button>';
 $('#after').querySelector('[data-act=next]').focus({preventScroll:true});$('#after').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function tstat(q,ok){ST.tense=ST.tense||{};const t=ST.tense[q.tense]||{c:0,n:0};t.n++;if(ok)t.c++;ST.tense[q.tense]=t}
 function record(ok,q){mark(q,ok);tstat(q,ok);ST.answered++;if(ok){ST.correct++;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else{G.run=0;G.missed.push(q)}save()}
@@ -600,19 +606,19 @@ view(topbar()+'<div class="coach">'+dex(3,72)+'<div class="bubble">'+esc(q.promp
 function checkBuild(){const q=G.qs[G.i];if(G.locked)return;
 if(G.placed.length<q.answer.length){$('#err').textContent=G.placed.length?tx('Keep going. The sentence needs '+q.answer.length+' words.','อีกนิด ประโยคนี้มี '+q.answer.length+' คำ'):''+tx('Place the words first.','วางคำก่อน')+'';return}
 G.locked=true;const got=G.placed.map(ci=>q.chips[ci]);const ok=got.join(' ')===q.answer.join(' ');record(ok,q);
-$('#slots').innerHTML='<div class="typed" style="font-size:18px;line-height:28px">'+(ok?'':'<span class="bad">'+esc(got.join(' '))+'</span><br>')+'<span class="fill">'+esc(q.answer.join(' ')+q.punct)+'</span></div>';
+$('#slots').innerHTML='<div class="typed" style="font-size:18px;line-height:28px">'+(ok?'':'<span class="bad">'+esc(got.join(' '))+'</span><br>')+'<span class="fill good">'+esc(q.answer.join(' ')+q.punct)+'</span></div><div style="margin-top:10px">'+verdict(ok,ok?tx('Correct','ถูกต้อง'):tx('Not quite. Compare with the green sentence.','ยังไม่ถูก ลองเทียบกับประโยคสีเขียว'))+'</div>';
 document.querySelectorAll('.chips button,.row2 button').forEach(b=>b.disabled=true);document.querySelector('.row2').style.display='none';document.querySelector('.chips').style.display='none';
 document.querySelector('.coach').innerHTML=dex(ok?1:2,72)+'<div class="bubble">'+(ok?pickLine([''+tx('Perfect order.','เรียงถูกเป๊ะ')+'',''+tx('Clean sentence.','ประโยคสวย')+'',''+tx('Well built.','เรียงเก่งมาก')+'']):''+tx('Close. Compare it with mine.','เกือบแล้ว ลองเทียบกับเฉลย')+'')+'</div>';
-$('#after').innerHTML='<div class="why"><b>'+esc(TN[q.tense])+'</b>'+esc(whyText(q))+listen(fullText(q))+'</div><button class="btn btn-ink" data-act="next" style="margin-top:12px;width:100%">'+(G.i===G.qs.length-1?''+tx('See results','ดูผลคะแนน')+'':''+tx('Next question','ข้อต่อไป')+'')+'</button>'}
+$('#after').innerHTML='<div class="why '+(ok?'is-ok':'is-no')+'"><b>'+esc(TN[q.tense])+'</b>'+esc(whyText(q))+listen(fullText(q))+'</div><button class="btn btn-ink" data-act="next" style="margin-top:12px;width:100%">'+(G.i===G.qs.length-1?''+tx('See results','ดูผลคะแนน')+'':''+tx('Next question','ข้อต่อไป')+'')+'</button>'}
 
 /* time attack */
 function nextAttack(){const r=Math.random();const P=G.pool||BANK;const b=P[Math.floor(Math.random()*P.length)];const q=r<.6?qQuick(b,R,false):r<.8?qDetective(b,R):qFix(b,R);G.cur=q;G.locked=false;
-view('<div class="bar"><button class="x" data-act="home" aria-label="Quit to home">×</button><div class="prog"><div id="tbar" style="width:100%"></div></div><span class="clockbig" id="clk">0:60</span></div><div class="meta"><span>Time attack · '+G.score+''+tx(' correct',' ข้อ')+'</span><span class="lives" aria-label="'+G.lives+' lives left">'+'♥'.repeat(G.lives)+'<span style="opacity:.25">'+'♥'.repeat(3-G.lives)+'</span></span></div><div class="card"><div class="typed">'+q.html+'</div></div><p class="prompt">'+esc(q.prompt)+'</p><div class="opts">'+q.opts.map((o,i)=>'<button class="op" data-act="tans" data-i="'+i+'"><b>'+'ABCD'[i]+'</b><span>'+esc(o)+'</span></button>').join('')+'</div>');
+view('<div class="bar"><button class="x" data-act="home" aria-label="Quit to home">×</button><div class="prog"><div id="tbar" style="width:100%"></div></div><span class="clockbig" id="clk">0:60</span></div><div class="meta"><span>Time attack · '+tx(G.score+' correct','ถูก '+G.score+' ข้อ')+'</span><span class="lives" aria-label="'+G.lives+' lives left">'+'♥'.repeat(G.lives)+'<span style="opacity:.25">'+'♥'.repeat(3-G.lives)+'</span></span></div><div class="card"><div class="typed">'+q.html+'</div></div><p class="prompt">'+esc(q.prompt)+'</p><div class="opts">'+q.opts.map((o,i)=>'<button class="op" data-act="tans" data-i="'+i+'"><b>'+'ABCD'[i]+'</b><span>'+esc(o)+'</span></button>').join('')+'</div>');
 tick();timer=setInterval(tick,200)}
 function tick(){const left=Math.max(0,G.end-Date.now());const s=Math.ceil(left/1000);const c=$('#clk');if(c)c.textContent='0:'+pad(s);const b=$('#tbar');if(b)b.style.width=(left/600)+'%';if(left<=0){clearInterval(timer);results()}}
 function tanswer(i){if(G.locked)return;G.locked=true;const q=G.cur,ok=q.opts[i]===q.ans;
 mark(q,ok);tstat(q,ok);ST.answered++;if(ok){ST.correct++;G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run)}else{G.run=0;G.lives--;G.missed.push(q)}save();
-document.querySelectorAll('.op').forEach((b,j)=>{if(q.opts[j]===q.ans)b.classList.add('ok');else if(j===i)b.classList.add('no')});
+document.querySelectorAll('.op').forEach((b,j)=>{if(q.opts[j]===q.ans){b.classList.add('ok');b.querySelector('b').textContent='✓'}else if(j===i){b.classList.add('no');b.querySelector('b').textContent='✗'}b.disabled=true});
 setTimeout(()=>{if(!G||G.mode!=='attack')return;if(G.lives<=0||Date.now()>=G.end)return results();clearInterval(timer);nextAttack()},ok?380:900)}
 
 /* signal match */
@@ -635,7 +641,7 @@ function align(a,b){const n=a.length,m=b.length,d=Array.from({length:n+1},()=>ne
 let REC=null;
 function renderSpeak(res){const q=G.qs[G.i];const words=q.text.split(' ');
 let card='<div class="typed" id="sent">'+(res?words.map((w,k)=>'<span class="'+(res.hit[k]?'w-ok':'w-miss')+'">'+esc(w)+'</span>').join(' '):esc(q.text))+'</div>';
-const fb=res?'<div class="why"><b>'+tx((res.pct>=80?'Clear. '+res.pct+'% matched.':res.pct+'% matched. Try the red words again.'),(res.pct>=80?'ชัดเจน ตรงกัน '+res.pct+'%':'ตรงกัน '+res.pct+'% ลองพูดคำสีแดงอีกครั้ง'))+'</b><span class="muted">'+tx('I heard: "','ที่ได้ยิน: "')+''+esc(res.heard)+'"</span></div>':'';
+const fb=res?'<div class="why '+(res.pct>=80?'is-ok':'is-no')+'"><b>'+tx((res.pct>=80?'Clear. '+res.pct+'% matched.':res.pct+'% matched. Try the red words again.'),(res.pct>=80?'ชัดเจน ตรงกัน '+res.pct+'%':'ตรงกัน '+res.pct+'% ลองพูดคำสีแดงอีกครั้ง'))+'</b><span class="muted">'+tx('I heard: "','ที่ได้ยิน: "')+''+esc(res.heard)+'"</span></div>':'';
 view(topbar()+'<div class="coach">'+dex(res?(res.pct>=80?1:2):3,72)+'<div class="bubble">'+(res?(res.pct>=80?pickLine([''+tx('Sounds good.','ฟังดีมาก')+'',''+tx('Nicely said.','พูดได้ดี')+'',''+tx('Clear and natural.','ชัดและเป็นธรรมชาติ')+'']):''+tx('Almost. Listen once, then try again.','เกือบแล้ว ฟังตัวอย่างหนึ่งรอบแล้วลองใหม่')+''):''+tx('Tap the mic, then read the sentence aloud.','แตะไมค์ แล้วอ่านประโยคออกเสียง')+'')+'</div></div><div class="card">'+card+'</div><div>'+listen(q.text)+'</div><button class="mic" data-act="mic" aria-label="Start speaking">'+MIC+'<span id="micl">'+(res?''+tx('Try again','ลองอีกครั้ง')+'':''+tx('Tap to speak','แตะเพื่อพูด')+'')+'</span></button><p class="err" id="err" role="alert"></p>'+fb+(res?'<button class="btn btn-ink" data-act="next" style="width:100%">'+(G.i===G.qs.length-1?''+tx('See results','ดูผลคะแนน')+'':''+tx('Next sentence','ประโยคต่อไป')+'')+'</button>':''),true)}
 const MIC='<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 function mic(){if(!SRC||!G||G.mode!=='speak')return;const q=G.qs[G.i];const btn=document.querySelector('.mic');const err=$('#err');
@@ -673,21 +679,24 @@ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.s
 const url=URL.createObjectURL(blob);const out=$('#shareout');if(out)out.innerHTML='<img class="shareimg" src="'+url+'" alt="'+esc(text)+'"><p class="muted" style="font-size:14px;text-align:center">'+esc(tx('Press and hold the image to save or share it.','กดค้างที่รูปเพื่อบันทึกหรือแชร์'))+'</p>';
 try{const a=document.createElement('a');a.href=url;a.download='tense-time.png';document.body.appendChild(a);a.click();a.remove()}catch(e){}}
 
+const brk=h=>h.replace(/ B: /,'<br>B: ');
+const verdict=(ok,txt)=>'<span class="verdict '+(ok?'is-ok':'is-no')+'" role="status">'+(ok?'✓ ':'✗ ')+txt+'</span>';
+
 /* ---------- results ---------- */
 function results(){CUR='results';clearInterval(timer);if(!G||G.over)return;G.over=true;const m=G.mode;ST.plays[m]=(ST.plays[m]||0)+1;let big,sub,pct,isBest=false;
-if(m==='match'){const secs=Math.round((Date.now()-G.t0)/1000);big=G.moves+'<small>'+tx(' moves',' ครั้ง')+'</small>';sub=tx('6 pairs in '+secs+' seconds','ครบ 6 คู่ใน '+secs+' วินาที');pct=G.moves<=8?1:G.moves<=11?.75:.5;if(ST.best.match==null||G.moves<ST.best.match){ST.best.match=G.moves;isBest=true}}
-else if(m==='attack'){big=G.score+'<small>'+tx(' correct',' ข้อ')+'</small>';sub=tx('Best run: '+G.bestRun+' in a row','ถูกติดกันสูงสุด '+G.bestRun+' ข้อ');pct=G.score>=12?1:G.score>=7?.75:.4;if(ST.best.attack==null||G.score>ST.best.attack){ST.best.attack=G.score;isBest=true}}
-else{const n=G.qs.length;big=G.score+'<small>/'+n+'</small>';pct=G.score/n;sub=m==='review'?tx((G.cleared||0)+' cleared · '+mcount()+' left to review','เคลียร์ '+(G.cleared||0)+' ข้อ · เหลือ '+mcount()+' ข้อ'):G.bestRun>1?tx('Best run: '+G.bestRun+' in a row','ถูกติดกันสูงสุด '+G.bestRun+' ข้อ'):'';if(m!=='daily'&&m!=='review'&&(ST.best[m]==null||G.score>ST.best[m])){ST.best[m]=G.score;isBest=true}}
+if(m==='match'){const secs=Math.round((Date.now()-G.t0)/1000);big=G.moves+'<small>'+tx(' moves',' ครั้ง')+'</small>';sub=tx('6 pairs in '+secs+' seconds','ครบ 6 คู่ใน '+secs+' วินาที');pct=G.moves<=8?1:G.moves<=11?.75:.5;if(ST.best.match==null||G.moves<ST.best.match){isBest=ST.best.match!=null;ST.best.match=G.moves}}
+else if(m==='attack'){big=G.score+'<small>'+tx(' correct',' ข้อ')+'</small>';sub=tx('Best run: '+G.bestRun+' in a row','ถูกติดกันสูงสุด '+G.bestRun+' ข้อ');pct=G.score>=12?1:G.score>=7?.75:.4;if(ST.best.attack==null||G.score>ST.best.attack){isBest=ST.best.attack!=null;ST.best.attack=G.score}}
+else{const n=G.qs.length;big=G.score+'<small>/'+n+'</small>';pct=G.score/n;sub=m==='review'?tx((G.cleared||0)+' cleared · '+mcount()+' left to review','เคลียร์ '+(G.cleared||0)+' ข้อ · เหลือ '+mcount()+' ข้อ'):G.bestRun>1?tx('Best run: '+G.bestRun+' in a row','ถูกติดกันสูงสุด '+G.bestRun+' ข้อ'):'';if(m!=='daily'&&m!=='review'&&(ST.best[m]==null||G.score>ST.best[m])){isBest=ST.best[m]!=null;ST.best[m]=G.score}}
 ST.history=ST.history||[];ST.history.unshift({id:Date.now()+'-'+m,at:Date.now(),m,tp:(m==='daily'||m==='review'||m==='match')?'all':(ST.topic||'all'),s:m==='match'?G.moves:G.score,n:m==='match'||m==='attack'?0:G.qs.length});ST.history=ST.history.slice(0,200);
 let stamped=false;if(m==='daily'){const k=dkey(new Date());if(!ST.daily[k]){ST.daily[k]=Date.now();stamped=true;lastStamp=k}ST.bestStreak=Math.max(ST.bestStreak||0,streak())}
 save();
 G.card={m,score:m==='match'?G.moves+tx(' moves',' ครั้ง'):m==='attack'?G.score+tx(' correct',' ข้อ'):G.score+'/'+G.qs.length,pct};
 const mood=pct>=.7?1:pct>=.4?0:2;
 const line=m==='daily'?(stamped?tx('Stamped. '+(streak()>1?streak()+' days in a row.':'Day one of your streak.'),'ประทับตราแล้ว '+(streak()>1?'ติดต่อกัน '+streak()+' วัน':'วันแรกของ streak')):''+tx('Extra practice done. Your stamp is already in.','ฝึกเพิ่มเสร็จแล้ว วันนี้ประทับตราไปแล้ว')+''):pct>=.9?''+tx('Excellent. You\'re ready for the meeting.','ยอดเยี่ยม พร้อมเข้าประชุมแล้ว')+'':pct>=.7?''+tx('Great work. Check the ones you missed.','เก่งมาก ทบทวนข้อที่พลาดอีกนิด')+'':pct>=.4?''+tx('Good effort. One more round?','ทำได้ดี เล่นอีกรอบไหม')+'':''+tx('Every expert starts here. Try again slowly.','ทุกคนเริ่มจากตรงนี้ ค่อยๆ ลองใหม่')+'';
-const missed=(G.missed||[]).slice(0,6).map(q=>q.type==='build'?'<div class="mi paper"><div class="typed">'+esc(q.answer.join(' ')+q.punct)+'</div><div class="muted">'+esc(TN[q.tense])+'</div>'+listen(fullText(q))+'</div>':'<div class="mi paper"><div class="typed">'+esc(q.src[0].replace('___',q.src[1]))+'</div><div class="muted">'+esc(TN[q.tense])+'</div>'+listen(fullText(q))+'</div>').join('');
+const missed=(G.missed||[]).slice(0,6).map(q=>q.type==='build'?'<div class="mi paper"><div class="typed"><span class="fill good">'+esc(q.answer.join(' ')+q.punct)+'</span></div><div class="muted">'+esc(TN[q.tense])+'</div>'+listen(fullText(q))+'</div>':'<div class="mi paper"><div class="typed">'+brk(withSlot(q.src[0],'','<span class="fill good">'+esc(q.src[1])+'</span>',false))+'</div><div class="muted">'+esc(TN[q.tense])+'</div>'+listen(fullText(q))+'</div>').join('');
 view('<div class="bar"><button class="x" data-act="home" aria-label="'+tx('Back to home','กลับหน้าหลัก')+'">×</button><span class="muted">'+esc(MNAME[m])+'</span></div><section class="res">'+hugo(mood,150)+'<div class="score">'+big+'</div>'+(sub?'<div class="muted">'+esc(sub)+'</div>':'')+(isBest?'<span class="stamp" style="transform:rotate(-4deg);margin-top:6px">'+tx('NEW BEST','สถิติใหม่')+'</span>':'')+'<div class="bubble" style="margin-top:10px">'+esc(line)+'</div></section>'+
-(missed?'<p class="grp">'+tx('Review the ones you missed','ทบทวนข้อที่ตอบผิด')+'</p><div class="missed">'+missed+'</div>':'')+
-'<button class="btn btn-line" data-act="share">'+SHR+'<span>'+tx('Share result','แชร์ผล')+'</span></button><div id="shareout"></div><div class="row2"><button class="btn btn-line" data-act="home">'+tx('Home</button>','หน้าหลัก</button>')+'<button class="btn btn-ink" data-act="play" data-m="'+m+'">'+(m==='daily'?''+tx('Practice again','ฝึกอีกรอบ')+'':''+tx('Play again','เล่นอีกรอบ')+'')+'</button></div>')}
+
+'<button class="btn btn-line" data-act="share">'+SHR+'<span>'+tx('Share result','แชร์ผล')+'</span></button><div id="shareout"></div><div class="row2"><button class="btn btn-line" data-act="home">'+tx('Home</button>','หน้าหลัก</button>')+'<button class="btn btn-ink" data-act="play" data-m="'+m+'">'+(m==='daily'?''+tx('Practice again','ฝึกอีกรอบ')+'':''+tx('Play again','เล่นอีกรอบ')+'')+'</button></div>'+(missed?'<p class="grp">'+tx('Review the ones you missed','ทบทวนข้อที่ตอบผิด')+'</p><div class="missed">'+missed+'</div>':''))}
 
 /* ---------- reference & stats ---------- */
 function ref(){CUR='ref';let g='',h='';REF.forEach(r=>{if(r.g!==g){g=r.g;h+='<p class="grp">'+esc(tx(g,GTH[g]))+'</p>'}h+='<div class="rc paper"><h3>'+esc(TN[r.k])+'</h3><div class="f">'+esc(r.f)+'</div><div class="sg">'+tx('Signal words: ','คำบอกเวลา: ')+''+esc(tx(r.s,RTH[r.k]||r.s))+'</div><div class="ex">'+esc(r.e)+'</div>'+listen(r.e)+'</div>'});
@@ -696,7 +705,7 @@ function stats(keep){CUR='stats';const acc=ST.answered?Math.round(ST.correct/ST.
 view('<div class="bar"><button class="x" data-act="home" aria-label="'+tx('Back to home','กลับหน้าหลัก')+'">×</button><span class="h1">'+tx('My stats','สถิติของฉัน')+'</span></div>'+langSw()+'<div class="st"><div class="sbox paper"><div class="v">'+streak()+'</div><div class="k">'+tx('Day streak','Streak ตอนนี้')+'</div></div><div class="sbox paper"><div class="v">'+Math.max(ST.bestStreak||0,streak())+'</div><div class="k">'+tx('Longest streak','Streak ยาวที่สุด')+'</div></div><div class="sbox paper"><div class="v">'+days+'</div><div class="k">'+tx('Days clocked in','วันที่ตอกบัตร')+'</div></div><div class="sbox paper"><div class="v">'+acc+'%</div><div class="k">'+tx('Accuracy, '+ST.answered+' answers','ความแม่นยำ จาก '+ST.answered+' ข้อ')+'</div></div></div><p class="grp">'+tx('Best by game','สถิติแต่ละเกม')+'</p><div class="slist paper">'+
 MODES.map(m=>{const b=ST.best[m.id];return '<div class="r"><span>'+m.t+'</span><span class="muted">'+(b==null?''+tx('Not played','ยังไม่ได้เล่น')+'':m.id==='match'?b+''+tx(' moves',' ครั้ง')+'':m.id==='attack'?b+''+tx(' correct',' ข้อ')+'':b+'/'+m.n)+'</span></div>'}).join('')+'</div>'+(FB?(USER?'<p class="muted" style="font-size:14px;line-height:1.5">'+tx('Signed in as ','เข้าสู่ระบบเป็น ')+''+esc(USER.email||firstName())+''+tx('. Progress syncs to your Google account.',' ความคืบหน้าซิงก์กับบัญชี Google')+'</p><button class="btn btn-line" data-act="signout">'+tx('Sign out','ออกจากระบบ')+'</button>':acctLine()):'<p class="muted" style="font-size:14px;line-height:1.5">'+tx('Your progress is saved in this browser only. Clearing site data resets it.','ความคืบหน้าเก็บไว้ในเบราว์เซอร์นี้เท่านั้น ถ้าล้างข้อมูลเว็บไซต์จะหายทั้งหมด')+'</p>')+'<button class="btn btn-line" data-act="home">'+tx('Back to home','กลับหน้าหลัก')+'</button>',keep)}
 function historyView(keep){CUR='history';const H=ST.history||[];const T=ST.tense||{};
-const bars=TK.map(k=>{const t=T[k];const pc=t&&t.n?Math.round(t.c/t.n*100):null;return '<div class="tb"><div class="tbh"><span>'+esc(TN[k])+'</span><span class="muted">'+(pc==null?''+tx('No answers yet','ยังไม่มีข้อมูล')+'':tx(pc+'% · '+t.n+(t.n===1?' answer':' answers'),pc+'% · '+t.n+' ข้อ'))+'</span></div><div class="tbt"><div style="width:'+(pc||0)+'%" class="'+(pc!=null&&pc<60?'lo':'')+'"></div></div></div>'}).join('');
+const bars=TK.map(k=>{const t=T[k];const pc=t&&t.n?Math.round(t.c/t.n*100):null;return '<div class="tb"><div class="tbh"><span>'+esc(TN[k])+'</span><span class="muted">'+(pc==null?''+tx('No answers yet','ยังไม่มีข้อมูล')+'':tx(pc+'% · '+t.n+(t.n===1?' answer':' answers'),pc+'% · '+t.n+' ข้อ'))+'</span></div><div class="tbt"><div style="width:'+(pc||0)+'%" class="'+(pc==null?'':pc<60?'lo':pc>=80?'hi':'')+'"></div></div></div>'}).join('');
 const weak=TK.filter(k=>T[k]&&T[k].n>=5).sort((a,b)=>T[a].c/T[a].n-T[b].c/T[b].n)[0];
 const TH_=ST.lang==='th',DN=TH_?['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MN=TH_?['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let last='',rows='';
 for(const e of H.slice(0,40)){const d=new Date(e.at);const dl=DN[d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()];if(dl!==last){last=dl;rows+='<p class="grp">'+dl+'</p>'}const tp=e.tp&&e.tp!=='all'?esc(topicName(e.tp)||'')+' · ':'';const sc=e.m==='match'?e.s+''+tx(' moves',' ครั้ง')+'':e.m==='attack'?e.s+''+tx(' correct',' ข้อ')+'':e.s+'/'+e.n;rows+='<div class="hr paper"><span><b>'+esc(MNAME[e.m]||e.m)+'</b><span class="muted">'+tp+pad(d.getHours())+':'+pad(d.getMinutes())+'</span></span><span class="hs">'+sc+'</span></div>'}

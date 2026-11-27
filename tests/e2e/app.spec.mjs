@@ -190,3 +190,20 @@ test('works offline after the first visit', async ({ page, context }) => {
   await expect(page.locator('.why')).toBeVisible();
   await context.setOffline(false);
 });
+
+test('answer feedback is clearly green for right and red for wrong', async ({ page }) => {
+  await fresh(page, seenAll);
+  await openMode(page, 'quick');
+  await answerRight(page);
+  await expect(page.locator('.verdict.is-ok')).toBeVisible();
+  await expect(page.locator('.op.ok b')).toHaveText('✓');
+  await expect(page.locator('.why.is-ok')).toBeVisible();
+  await expect(page.locator('.op.ok')).toHaveCSS('background-color', 'rgb(226, 245, 233)');
+  await page.click('[data-act=next]');
+  await answerWrong(page);
+  await expect(page.locator('.verdict.is-no')).toBeVisible();
+  await expect(page.locator('.op.no b')).toHaveText('✗');
+  await expect(page.locator('.op.ok b')).toHaveText('✓');
+  await expect(page.locator('.why.is-no')).toBeVisible();
+  await expect(page.locator('.why')).not.toHaveCSS('text-decoration-line', 'line-through');
+});
